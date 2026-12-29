@@ -1,0 +1,443 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#102b50">
+    <meta name="description" content="NAGARIK ONE Public Voice - A citizen participation portal prototype for Kathmandu.">
+    <title>Public Voice | NAGARIK ONE</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="public-voice.css">
+    <link rel="stylesheet" href="theme.css">
+
+    <script src="prefs.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+    <script src="config.js"></script>
+</head>
+
+<body>
+
+<header class="header">
+    <nav class="navbar">
+        <a href="index.html" class="logo">NAGARIK <span>ONE</span></a>
+        <a href="index.html" class="back-home">← Back to Home</a>
+    </nav>
+</header>
+
+<!-- KATHMANDU PHOTO HERO -->
+<section class="public-hero">
+    <div class="hero-content">
+
+        <div class="hero-copy">
+            <span class="hero-label">KATHMANDU · CITIZEN PARTICIPATION</span>
+
+            <h1>KATHMANDU,<br><span>YOUR VOICE MATTERS.</span></h1>
+
+            <h2>A better city begins with people who care.</h2>
+
+            <p>
+                From neighbourhood concerns to public projects,
+                every citizen deserves a voice. Report local problems,
+                follow work progress, share priorities, and contribute
+                ideas for a better Kathmandu.
+            </p>
+
+            <div class="hero-actions">
+                <a href="#complaints" class="hero-primary-btn">
+                    Report a Concern <span>→</span>
+                </a>
+
+                
+            </div>
+
+            <div class="hero-trust-line">
+                <span class="trust-dot"></span>
+                NAGARIK ONE · Student-developed civic portal prototype
+            </div>
+        </div>
+
+    </div>
+
+    <div class="hero-location">
+        <span class="location-line"></span>
+        <span>KATHMANDU, NEPAL</span>
+    </div>
+</section>
+
+<main class="public-container">
+
+    <!-- INTRODUCTION -->
+    <section class="intro-section">
+        <span class="intro-eyebrow">THE CITIZEN'S SPACE</span>
+        <h2>Make Your Voice Count</h2>
+        <p>
+            Public Voice is a citizen participation space where
+            people can report local problems, follow work progress,
+            share priorities, and suggest improvements for their
+            communities.
+        </p>
+    </section>
+
+    <!-- FOUR MAIN SECTIONS -->
+    <section class="section-menu" id="publicVoiceMenu">
+
+        <a href="#complaints" class="section-card">
+            <span class="card-number">01</span>
+            <h3>Complaints & Reports</h3>
+            <p>Report infrastructure, garbage, and sewage problems.</p>
+            <span class="card-link">Explore Section →</span>
+        </a>
+
+        <a href="#work-progress" class="section-card">
+            <span class="card-number">02</span>
+            <h3>Work Progress & Public Review</h3>
+            <p>Follow reported issues and planned community projects.</p>
+            <span class="card-link">Explore Section →</span>
+        </a>
+
+        <a href="#priority-poll" class="section-card">
+            <span class="card-number">03</span>
+            <h3>Citizen Priority Poll</h3>
+            <p>Share which public projects matter most to citizens.</p>
+            <span class="card-link">Explore Section →</span>
+        </a>
+
+        <a href="#suggestions" class="section-card">
+            <span class="card-number">04</span>
+            <h3>Suggestions & Ideas</h3>
+            <p>Suggest practical ideas to improve your community.</p>
+            <span class="card-link">Explore Section →</span>
+        </a>
+
+    </section>
+
+    <!-- SECTION 1: COMPLAINTS -->
+    <section class="content-section" id="complaints">
+
+        <div class="section-heading">
+            <span class="section-label">SECTION 01</span>
+            <h2>Complaints & Reports</h2>
+            <p>Report problems in your local area so they can be reviewed.</p>
+        </div>
+
+        <div class="form-container">
+            <h3>Submit a Complaint</h3>
+
+            <p class="form-description">
+                Provide accurate information about the issue.
+                Do not include private or sensitive information.
+            </p>
+
+            <form id="complaintForm">
+
+                <div class="form-group">
+                    <label for="complaintWard">Select Ward</label>
+                    <select id="complaintWard" name="ward" required>
+                        <option value="">Choose your ward</option>
+                        <option value="1">Ward 1</option>
+                        <option value="2">Ward 2</option>
+                        <option value="3">Ward 3</option>
+                        <option value="4">Ward 4</option>
+                        <option value="5">Ward 5</option>
+                        <option value="6">Ward 6</option>
+                        <option value="7">Ward 7</option>
+                        <option value="8">Ward 8</option>
+                        <option value="9">Ward 9</option>
+                        <option value="10">Ward 10</option>
+                        <option value="11">Ward 11</option>
+                        <option value="12">Ward 12</option>
+                        <option value="13">Ward 13</option>
+                        <option value="14">Ward 14</option>
+                        <option value="15">Ward 15</option>
+                        <option value="16">Ward 16</option>
+                        <option value="17">Ward 17</option>
+                        <option value="18">Ward 18</option>
+                        <option value="19">Ward 19</option>
+                        <option value="20">Ward 20</option>
+                        <option value="21">Ward 21</option>
+                        <option value="22">Ward 22</option>
+                        <option value="23">Ward 23</option>
+                        <option value="24">Ward 24</option>
+                        <option value="25">Ward 25</option>
+                        <option value="26">Ward 26</option>
+                        <option value="27">Ward 27</option>
+                        <option value="28">Ward 28</option>
+                        <option value="29">Ward 29</option>
+                        <option value="30">Ward 30</option>
+                        <option value="31">Ward 31</option>
+                        <option value="32">Ward 32</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="complaintTitle">Complaint Title</label>
+                    <input type="text" id="complaintTitle" name="title"
+                        placeholder="Write a short title" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="complaintDescription">Detailed Description</label>
+                    <textarea id="complaintDescription" name="description"
+                        rows="5"
+                        placeholder="Describe the problem and its location (tole)..." required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="complaintMedia">Upload Photo or Video (Required)</label>
+                    <input type="file" id="complaintMedia" name="media"
+                        accept="image/*,video/*" required>
+
+                    <div id="mediaPreview" class="media-preview"></div>
+
+                    <small>
+                        Avoid uploading private information or images
+                        of people without their permission.
+                    </small>
+                </div>
+
+                <button type="submit" class="submit-button">
+                    Submit for Review
+                </button>
+
+                <p class="moderation-notice">
+                    Your complaint will be reviewed by an administrator
+                    before it appears publicly. This prototype does not
+                    send reports to Kathmandu Metropolitan City.
+                </p>
+
+            </form>
+        </div>
+
+        <div class="public-feed">
+            <h3>Approved Public Reports</h3>
+            <p>
+                Approved complaints will appear here in the completed
+                version of the platform.
+            </p>
+            <div id="complaintFeed">
+                <p class="empty-message">No approved reports to display yet.</p>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- SECTION 2: WORK PROGRESS -->
+    <section class="content-section" id="work-progress">
+
+        <div class="section-heading">
+            <span class="section-label">SECTION 02</span>
+            <h2>Work Progress & Public Review</h2>
+            <p>Follow reported issues and planned community improvements.</p>
+        </div>
+
+        <div class="progress-subsection">
+            <h3>A. Citizen-Reported Work</h3>
+            <p>
+                Track the progress of issues reported by citizens,
+                from initial review to completion.
+            </p>
+
+            <div class="work-status-guide">
+                <div class="status-item">Submitted</div>
+                <div class="status-item">Under Review</div>
+                <div class="status-item">In Progress</div>
+                <div class="status-item">Completed</div>
+                <div class="status-item">Citizen Review</div>
+            </div>
+
+            <div class="reported-work-list" id="reportedWorkList">
+                <p class="empty-message">No reported work updates available yet.</p>
+            </div>
+
+            <div class="citizen-review-section">
+                <h4>Citizen Review</h4>
+                <p>Citizens can share feedback on work marked as completed.</p>
+
+                <div id="citizenReviewList">
+                    <p class="empty-message">
+                        No completed work is awaiting citizen review.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="progress-subsection">
+            <h3>B. Planned Municipal Projects</h3>
+            <p>
+                View projects that are planned for public areas,
+                whether or not a citizen has submitted a complaint.
+            </p>
+
+            <div class="project-list" id="municipalProjectList">
+                <p class="empty-message">Loading municipal projects...</p>
+            </div>
+
+            <small>
+                Any sample projects added to this student prototype
+                will be labelled as illustrative examples.
+            </small>
+        </div>
+
+    </section>
+
+    <!-- SECTION 3: PRIORITY POLL -->
+    <section class="content-section" id="priority-poll">
+
+        <div class="section-heading">
+            <span class="section-label">SECTION 03</span>
+            <h2>Citizen Priority Poll</h2>
+            <p>
+                Share your opinion and help the municipality
+                understand which public projects need attention first.
+            </p>
+        </div>
+
+        <div class="poll-container">
+            <div class="poll-header">
+                <h3>Rate Project Priorities</h3>
+                <p>
+                    Rate each project from 1 (Low Priority)
+                    to 5 (Very High Priority).
+                </p>
+            </div>
+
+            <div class="poll-instructions">
+                <strong>Rating Guide</strong>
+                <div class="rating-guide">
+                    <span>1 - Low</span>
+                    <span>2 - Moderate</span>
+                    <span>3 - Important</span>
+                    <span>4 - High</span>
+                    <span>5 - Very High</span>
+                </div>
+            </div>
+
+            <div id="pollProjects">
+                <p class="empty-message">Loading available projects...</p>
+            </div>
+
+            <div class="poll-actions">
+                <button type="button" id="submitPoll">Submit My Ratings</button>
+            </div>
+
+            <div id="pollMessage" aria-live="polite"></div>
+
+            <p class="poll-notice">
+                Poll results are advisory and do not represent
+                official municipal decisions.
+            </p>
+        </div>
+
+    </section>
+
+    <!-- SECTION 4: SUGGESTIONS -->
+    <section class="content-section" id="suggestions">
+
+        <div class="section-heading">
+            <span class="section-label">SECTION 04</span>
+            <h2>Suggestions & Ideas</h2>
+            <p>Share ideas that could make your community better.</p>
+        </div>
+
+        <div class="form-container">
+            <h3>Share Your Idea</h3>
+
+            <form id="suggestionForm">
+
+                <div class="form-group">
+                    <label for="suggestionWard">Select Ward</label>
+                    <select id="suggestionWard" name="ward" required>
+                        <option value="">Choose your ward</option>
+                        <option value="1">Ward 1</option>
+                        <option value="2">Ward 2</option>
+                        <option value="3">Ward 3</option>
+                        <option value="4">Ward 4</option>
+                        <option value="5">Ward 5</option>
+                        <option value="6">Ward 6</option>
+                        <option value="7">Ward 7</option>
+                        <option value="8">Ward 8</option>
+                        <option value="9">Ward 9</option>
+                        <option value="10">Ward 10</option>
+                        <option value="11">Ward 11</option>
+                        <option value="12">Ward 12</option>
+                        <option value="13">Ward 13</option>
+                        <option value="14">Ward 14</option>
+                        <option value="15">Ward 15</option>
+                        <option value="16">Ward 16</option>
+                        <option value="17">Ward 17</option>
+                        <option value="18">Ward 18</option>
+                        <option value="19">Ward 19</option>
+                        <option value="20">Ward 20</option>
+                        <option value="21">Ward 21</option>
+                        <option value="22">Ward 22</option>
+                        <option value="23">Ward 23</option>
+                        <option value="24">Ward 24</option>
+                        <option value="25">Ward 25</option>
+                        <option value="26">Ward 26</option>
+                        <option value="27">Ward 27</option>
+                        <option value="28">Ward 28</option>
+                        <option value="29">Ward 29</option>
+                        <option value="30">Ward 30</option>
+                        <option value="31">Ward 31</option>
+                        <option value="32">Ward 32</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="suggestionTitle">Idea Title</label>
+                    <input type="text" id="suggestionTitle" name="title"
+                        placeholder="Give your idea a title" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="suggestionDescription">Describe Your Idea</label>
+                    <textarea id="suggestionDescription" name="description"
+                        rows="5"
+                        placeholder="Explain your idea and how it could help..."
+                        required></textarea>
+                </div>
+
+                <button type="submit" class="submit-button">
+                    Submit Suggestion
+                </button>
+
+                <p class="moderation-notice">
+                    Suggestions will be reviewed before being
+                    displayed publicly.
+                </p>
+
+            </form>
+        </div>
+
+        <div class="public-suggestions-feed">
+            <h3>Approved Citizen Ideas</h3>
+            <p>
+                Explore ideas submitted by citizens and approved
+                by the administrator.
+            </p>
+
+            <div id="approvedSuggestionList">
+                <p class="empty-message">Loading approved suggestions...</p>
+            </div>
+        </div>
+
+    </section>
+
+</main>
+
+<footer class="footer">
+    <p>NAGARIK ONE | Student-Developed Public Service Portal Prototype</p>
+    <p>One City. One Platform. Every Essential Service.</p>
+</footer>
+
+<script src="complaint-storage.js"></script>
+<script src="ward.js"></script>
+<script src="public-voice.js"></script>
+
+</body>
+</html>

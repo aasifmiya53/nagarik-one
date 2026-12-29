@@ -1,0 +1,994 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#102b50">
+<meta name="description" content="Emergency services and important helpline numbers through NAGARIK ONE.">
+
+<title>Emergency Services | NAGARIK ONE</title>
+
+<script src="prefs.js"></script>
+
+<style>
+:root {
+    --navy: #102b50;
+    --navy-dark: #091d38;
+    --red: #c8102e;
+    --red-light: #fff1f2;
+    --blue-light: #edf4fc;
+    --text: #26364a;
+    --muted: #6b7888;
+    --border: #e3e9f0;
+    --surface: #ffffff;
+    --background: #f4f7fb;
+    --shadow: 0 8px 25px rgba(16,43,80,.07);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--background);
+    color: var(--text);
+    line-height: 1.6;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button, input {
+    font: inherit;
+}
+
+.container {
+    width: min(1120px, 92%);
+    margin: auto;
+}
+
+/* HEADER */
+
+.header {
+    background: var(--navy);
+    color: white;
+    padding: 18px 0;
+    border-bottom: 4px solid var(--red);
+}
+
+.header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.brand {
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: .5px;
+}
+
+.brand span {
+    color: #ff6478;
+}
+
+.back-link {
+    font-size: 14px;
+    color: #e3eaf4;
+    border: 1px solid rgba(255,255,255,.25);
+    padding: 8px 13px;
+    border-radius: 7px;
+}
+
+.back-link:hover {
+    background: rgba(255,255,255,.1);
+}
+
+/* HERO */
+
+.hero {
+    background: linear-gradient(125deg, var(--navy-dark), var(--navy));
+    color: white;
+    padding: 48px 0 55px;
+}
+
+.hero-label {
+    display: inline-block;
+    color: #ffd9df;
+    background: rgba(200,16,46,.2);
+    border: 1px solid rgba(255,255,255,.18);
+    border-radius: 30px;
+    padding: 6px 13px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 17px;
+}
+
+.hero h1 {
+    font-size: clamp(30px, 5vw, 43px);
+    line-height: 1.2;
+    margin-bottom: 13px;
+}
+
+.hero p {
+    color: #d5dfed;
+    max-width: 600px;
+    font-size: 16px;
+}
+
+/* MAIN */
+
+main {
+    padding: 35px 0 65px;
+}
+
+.section-heading {
+    margin-bottom: 20px;
+}
+
+.section-heading h2 {
+    color: var(--navy);
+    font-size: 22px;
+    margin-bottom: 5px;
+}
+
+.section-heading p {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+/* QUICK CALL CARDS */
+
+.emergency-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+    margin-bottom: 38px;
+}
+
+.emergency-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 22px 17px;
+    box-shadow: var(--shadow);
+    transition: transform .2s, box-shadow .2s;
+    display: flex;
+    flex-direction: column;
+    min-height: 170px;
+}
+
+.emergency-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 28px rgba(16,43,80,.12);
+}
+
+.emergency-icon {
+    width: 43px;
+    height: 43px;
+    display: grid;
+    place-items: center;
+    border-radius: 11px;
+    font-size: 22px;
+    margin-bottom: 13px;
+}
+
+.emergency-card.red .emergency-icon {
+    background: var(--red-light);
+}
+
+.emergency-card.blue .emergency-icon {
+    background: var(--blue-light);
+}
+
+.emergency-card h3 {
+    color: var(--navy);
+    font-size: 16px;
+    margin-bottom: 3px;
+}
+
+.emergency-card .number {
+    font-size: 27px;
+    font-weight: 800;
+    color: var(--red);
+    margin-top: auto;
+}
+
+.emergency-card.blue .number {
+    color: var(--navy);
+}
+
+.call-label {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 3px;
+}
+
+/* LOCATION */
+
+.location-panel {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 23px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 38px;
+    box-shadow: var(--shadow);
+}
+
+.location-content {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+}
+
+.location-icon {
+    background: var(--blue-light);
+    color: var(--navy);
+    width: 45px;
+    height: 45px;
+    flex-shrink: 0;
+    border-radius: 11px;
+    display: grid;
+    place-items: center;
+    font-size: 22px;
+}
+
+.location-content h3 {
+    color: var(--navy);
+    font-size: 17px;
+    margin-bottom: 4px;
+}
+
+.location-content p {
+    color: var(--muted);
+    font-size: 13px;
+    max-width: 550px;
+}
+
+.primary-button {
+    background: var(--navy);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 18px;
+    cursor: pointer;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.primary-button:hover {
+    background: var(--navy-dark);
+}
+
+#locationResult {
+    margin-top: 12px;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+#locationResult a {
+    color: #175eaa;
+    text-decoration: underline;
+}
+
+/* SEARCH */
+
+.search-section {
+    margin-bottom: 25px;
+}
+
+.search-box {
+    position: relative;
+}
+
+.search-box input {
+    width: 100%;
+    padding: 15px 17px 15px 45px;
+    border: 1px solid var(--border);
+    background: white;
+    border-radius: 9px;
+    outline: none;
+    color: var(--text);
+    font-size: 14px;
+}
+
+.search-box input:focus {
+    border-color: var(--navy);
+    box-shadow: 0 0 0 3px rgba(16,43,80,.08);
+}
+
+.search-symbol {
+    position: absolute;
+    left: 16px;
+    top: 12px;
+    font-size: 19px;
+    color: var(--muted);
+}
+
+/* SERVICE LIST */
+
+.service-list {
+    display: grid;
+    gap: 13px;
+}
+
+.service-category {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    overflow: hidden;
+}
+
+.service-category summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    color: var(--navy);
+    font-weight: 700;
+}
+
+.service-category summary::-webkit-details-marker {
+    display: none;
+}
+
+.service-category summary:hover {
+    background: #f8fafd;
+}
+
+.category-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.category-icon {
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    background: var(--blue-light);
+    border-radius: 9px;
+    font-size: 19px;
+}
+
+.arrow {
+    color: var(--muted);
+    transition: transform .2s;
+}
+
+.service-category[open] .arrow {
+    transform: rotate(180deg);
+}
+
+.service-items {
+    border-top: 1px solid var(--border);
+    padding: 5px 20px;
+}
+
+.service-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 13px 0;
+    border-bottom: 1px solid #edf0f4;
+}
+
+.service-item:last-child {
+    border-bottom: none;
+}
+
+.service-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.service-number {
+    color: var(--navy);
+    font-weight: 800;
+    font-size: 15px;
+    white-space: nowrap;
+    background: var(--blue-light);
+    padding: 7px 13px;
+    border-radius: 7px;
+}
+
+.service-number:hover {
+    background: #dce9f8;
+}
+
+#noResults {
+    display: none;
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    text-align: center;
+    color: var(--muted);
+    border: 1px solid var(--border);
+}
+
+/* NOTICE */
+
+.notice {
+    background: #fff8e9;
+    border: 1px solid #f0dfb7;
+    color: #75551a;
+    padding: 14px 17px;
+    border-radius: 9px;
+    font-size: 12px;
+    margin-top: 25px;
+}
+
+/* FOOTER */
+
+.footer {
+    background: var(--navy-dark);
+    color: #d7e0ec;
+    padding: 42px 0 20px;
+}
+
+.footer-grid {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr 1fr;
+    gap: 30px;
+    padding-bottom: 30px;
+}
+
+.footer h3 {
+    color: white;
+    font-size: 15px;
+    margin-bottom: 13px;
+}
+
+.footer p,
+.footer a {
+    color: #bdc9d9;
+    font-size: 13px;
+}
+
+.footer a {
+    display: block;
+    margin-bottom: 8px;
+}
+
+.footer a:hover {
+    color: white;
+}
+
+.footer-about p {
+    max-width: 270px;
+}
+
+.footer-bottom {
+    border-top: 1px solid rgba(255,255,255,.15);
+    padding-top: 18px;
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: #9eafc4;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 850px) {
+    .emergency-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .footer-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 560px) {
+    .hero {
+        padding: 35px 0 40px;
+    }
+
+    .emergency-grid {
+        gap: 10px;
+    }
+
+    .emergency-card {
+        padding: 16px 13px;
+        min-height: 155px;
+    }
+
+    .emergency-card .number {
+        font-size: 24px;
+    }
+
+    .location-panel {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .primary-button {
+        width: 100%;
+    }
+
+    .service-category summary {
+        padding: 14px;
+    }
+
+    .service-items {
+        padding: 5px 14px;
+    }
+
+    .service-item {
+        align-items: flex-start;
+    }
+
+    .footer-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 25px 15px;
+    }
+
+    .footer-bottom {
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 360px) {
+    .footer-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+:focus-visible {
+    outline: 3px solid #f3a6b2;
+    outline-offset: 3px;
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+    <div class="container header-inner">
+        <a href="index.html" class="brand">NAGARIK <span>ONE</span></a>
+        <a href="index.html" class="back-link" data-en="← Back to Home" data-ne="← गृहपृष्ठमा फर्कनुहोस्">← Back to Home</a>
+    </div>
+</header>
+
+<section class="hero">
+    <div class="container">
+        <span class="hero-label" data-en="Emergency Support" data-ne="आपतकालीन सहायता">Emergency Support</span>
+        <h1 data-en="Emergency Services" data-ne="आपतकालीन सेवाहरू">Emergency Services</h1>
+        <p data-en="Quick access to emergency assistance and important helpline numbers across Nepal." data-ne="नेपालभरका आपतकालीन सहायता तथा महत्त्वपूर्ण हेल्पलाइन नम्बरहरूमा छिटो पहुँच।">
+            Quick access to emergency assistance and important helpline numbers across Nepal.
+        </p>
+    </div>
+</section>
+
+<main class="container">
+
+    <section>
+        <div class="section-heading">
+            <h2 data-en="Quick Emergency Calls" data-ne="छिटो आपतकालीन सम्पर्क">Quick Emergency Calls</h2>
+            <p data-en="Tap a number to call the emergency service." data-ne="सम्बन्धित आपतकालीन सेवामा फोन गर्न नम्बर थिच्नुहोस्।">
+                Tap a number to call the emergency service.
+            </p>
+        </div>
+
+        <div class="emergency-grid">
+
+            <a href="tel:100" class="emergency-card red">
+                <div class="emergency-icon">🚔</div>
+                <h3 data-en="Police" data-ne="प्रहरी">Police</h3>
+                <div class="number">100</div>
+                <span class="call-label" data-en="Tap to call" data-ne="फोन गर्न थिच्नुहोस्">Tap to call</span>
+            </a>
+
+            <a href="tel:102" class="emergency-card blue">
+                <div class="emergency-icon">🚑</div>
+                <h3 data-en="Ambulance" data-ne="एम्बुलेन्स">Ambulance</h3>
+                <div class="number">102</div>
+                <span class="call-label" data-en="Tap to call" data-ne="फोन गर्न थिच्नुहोस्">Tap to call</span>
+            </a>
+
+            <a href="tel:101" class="emergency-card blue">
+                <div class="emergency-icon">🚒</div>
+                <h3 data-en="Fire Brigade" data-ne="दमकल">Fire Brigade</h3>
+                <div class="number">101</div>
+                <span class="call-label" data-en="Tap to call" data-ne="फोन गर्न थिच्नुहोस्">Tap to call</span>
+            </a>
+
+            <a href="tel:1234" class="emergency-card red">
+                <div class="emergency-icon">🆘</div>
+                <h3 data-en="Disaster Support" data-ne="विपद् सहायता">Disaster Support</h3>
+                <div class="number">1234</div>
+                <span class="call-label" data-en="Tap to call" data-ne="फोन गर्न थिच्नुहोस्">Tap to call</span>
+            </a>
+
+        </div>
+    </section>
+
+    <section class="location-panel">
+        <div class="location-content">
+            <div class="location-icon">📍</div>
+            <div>
+                <h3 data-en="Share Your Location" data-ne="आफ्नो स्थान साझा गर्नुहोस्">Share Your Location</h3>
+                <p data-en="Get your current coordinates and a map link that you can share with an emergency operator." data-ne="आफ्नो हालको स्थानको निर्देशांक र नक्साको लिङ्क प्राप्त गरी आपतकालीन सेवामा साझा गर्नुहोस्।">
+                    Get your current coordinates and a map link that you can share with an emergency operator.
+                </p>
+                <div id="locationResult" aria-live="polite"></div>
+            </div>
+        </div>
+
+        <button class="primary-button" id="locate" data-en="Use My Current Location" data-ne="मेरो हालको स्थान देखाउनुहोस्">
+            Use My Current Location
+        </button>
+    </section>
+
+    <section>
+        <div class="section-heading">
+            <h2 data-en="Other Emergency Helplines" data-ne="अन्य आपतकालीन हेल्पलाइनहरू">Other Emergency Helplines</h2>
+            <p data-en="Find additional support services by category." data-ne="विभिन्न श्रेणीअनुसार थप सहायता सेवाहरू खोज्नुहोस्।">
+                Find additional support services by category.
+            </p>
+        </div>
+
+        <div class="search-section">
+            <div class="search-box">
+                <span class="search-symbol">⌕</span>
+                <input type="search" id="search"
+                    placeholder="Search police, health, child, flood..."
+                    data-en-placeholder="Search police, health, child, flood..."
+                    data-ne-placeholder="प्रहरी, स्वास्थ्य, बालबालिका, बाढी खोज्नुहोस्..."
+                    aria-label="Search emergency services">
+            </div>
+        </div>
+
+        <div class="service-list" id="serviceList"></div>
+
+        <div id="noResults" data-en="No matching emergency service found." data-ne="कुनै मिल्दो आपतकालीन सेवा फेला परेन।">
+            No matching emergency service found.
+        </div>
+    </section>
+<div class="notice">
+    <strong data-en="Notice:" data-ne="सूचना:">Notice:</strong>
+    <span
+        data-en="NAGARIK ONE is currently a student-developed project and has not yet been officially implemented."
+        data-ne="NAGARIK ONE हाल विद्यार्थीहरूद्वारा विकसित परियोजना हो र अझै आधिकारिक रूपमा कार्यान्वयन भएको छैन।">
+        NAGARIK ONE is currently a student-developed project and has not yet been officially implemented.
+    </span>
+</div>
+    </div>
+
+</main>
+
+<footer class="footer">
+    <div class="container">
+
+        <div class="footer-grid">
+
+            <div class="footer-about">
+                <h3>NAGARIK ONE</h3>
+                <p data-en="Connecting citizens with public services, information and opportunities through one platform." data-ne="एकै प्लेटफर्ममार्फत नागरिकलाई सार्वजनिक सेवा, सूचना र अवसरसँग जोड्दै।">
+                    Connecting citizens with public services, information and opportunities through one platform.
+                </p>
+            </div>
+
+            <div>
+                <h3 data-en="Explore" data-ne="अन्वेषण">Explore</h3>
+                <a href="index.html" data-en="Home" data-ne="गृहपृष्ठ">Home</a>
+                <a href="#" data-en="Public Space Finder" data-ne="सार्वजनिक स्थान खोजी">Public Space Finder</a>
+                <a href="#" data-en="Health Services" data-ne="स्वास्थ्य सेवाहरू">Health Services</a>
+                <a href="#" data-en="Education & Opportunities" data-ne="शिक्षा र अवसरहरू">Education & Opportunities</a>
+            </div>
+
+            <div>
+                <h3 data-en="Citizen Services" data-ne="नागरिक सेवाहरू">Citizen Services</h3>
+                <a href="#" data-en="Complaints & Reports" data-ne="गुनासो तथा रिपोर्ट">Complaints & Reports</a>
+                <a href="#" data-en="Work Progress" data-ne="कार्य प्रगति">Work Progress</a>
+                <a href="#" data-en="Public Review" data-ne="सार्वजनिक समीक्षा">Public Review</a>
+                <a href="#" data-en="Suggestions" data-ne="सुझावहरू">Suggestions</a>
+            </div>
+
+            <div>
+                <h3 data-en="About" data-ne="हाम्रो बारेमा">About</h3>
+                <a href="#" data-en="Our Purpose" data-ne="हाम्रो उद्देश्य">Our Purpose</a>
+                <a href="#" data-en="Project Information" data-ne="परियोजना जानकारी">Project Information</a>
+                <a href="#" data-en="Disclaimer" data-ne="अस्वीकरण">Disclaimer</a>
+            </div>
+
+        </div>
+
+        <div class="footer-bottom">
+            <span>© 2026 NAGARIK ONE</span>
+            <span data-en="Building a more informed and connected community." data-ne="थप सचेत र जोडिएको समुदाय निर्माण गर्दै।">
+                Building a more informed and connected community.
+            </span>
+        </div>
+
+    </div>
+</footer>
+
+<script>
+/* EMERGENCY SERVICE DATA */
+
+const categories = [
+    {
+        icon: "🚔",
+        en: "Police & Security",
+        ne: "प्रहरी तथा सुरक्षा",
+        items: [
+            ["Traffic Support", "ट्राफिक सहायता", "103"],
+            ["Tourist Police", "पर्यटक प्रहरी", "1144"],
+            ["Armed Police Force", "सशस्त्र प्रहरी बल", "1114"],
+            ["Nepal Army (Kathmandu Valley)", "नेपाली सेना (काठमाडौं उपत्यका)", "105"],
+            ["Military Police (Nepal Army)", "सैनिक प्रहरी (नेपाली सेना)", "106"],
+            ["Anti-Human Trafficking Bureau", "मानव बेचबिखन अनुसन्धान ब्युरो", "1177"]
+        ]
+    },
+    {
+        icon: "🏥",
+        en: "Health & Medical",
+        ne: "स्वास्थ्य तथा चिकित्सा",
+        items: [
+            ["Health Hotline", "स्वास्थ्य हेल्पलाइन", "1115"],
+            ["Mental Health and Crisis (Patan Hospital)", "मानसिक स्वास्थ्य तथा संकट सहायता (पाटन अस्पताल)", "1166"]
+        ]
+    },
+    {
+        icon: "👨‍👩‍👧",
+        en: "Women & Children",
+        ne: "महिला तथा बालबालिका",
+        items: [
+            ["Women Helpline", "महिला हेल्पलाइन", "1145"],
+            ["Child Helpline (CWIN)", "बाल हेल्पलाइन (CWIN)", "1098"],
+            ["Missing Child", "हराएका बालबालिका", "104"]
+        ]
+    },
+    {
+        icon: "🌧️",
+        en: "Disaster & Weather",
+        ne: "विपद् तथा मौसम",
+        items: [
+            ["Flood and Weather Information", "बाढी तथा मौसम जानकारी", "1155"],
+            ["Army Search and Rescue", "सेनाको खोज तथा उद्धार", "1191"]
+        ]
+    },
+    {
+        icon: "🏛️",
+        en: "Government Support",
+        ne: "सरकारी सहायता",
+        items: [
+            ["Hello Sarkar (Public Complaints)", "हेलो सरकार (सार्वजनिक गुनासो)", "1111"],
+            ["Ministry of Home Affairs", "गृह मन्त्रालय", "1112"],
+            ["Anti-Corruption (CIAA)", "अख्तियार दुरुपयोग अनुसन्धान आयोग", "107"],
+            ["National ID and Civil Registration", "राष्ट्रिय परिचयपत्र तथा पञ्जीकरण", "1147"]
+        ]
+    }
+];
+
+const serviceList = document.getElementById("serviceList");
+const searchInput = document.getElementById("search");
+const noResults = document.getElementById("noResults");
+
+function getLanguage() {
+    return document.documentElement.lang === "ne" ? "ne" : "en";
+}
+
+function renderServices() {
+    const lang = getLanguage();
+    const query = searchInput.value.trim().toLowerCase();
+
+    serviceList.replaceChildren();
+
+    let visibleCategories = 0;
+
+    categories.forEach(category => {
+        const matchingItems = category.items.filter(item => {
+            const searchable = [
+                item[0], item[1], item[2],
+                category.en, category.ne
+            ].join(" ").toLowerCase();
+
+            return searchable.includes(query);
+        });
+
+        if (matchingItems.length === 0) return;
+
+        visibleCategories++;
+
+        const details = document.createElement("details");
+        details.className = "service-category";
+
+        const summary = document.createElement("summary");
+
+        const title = document.createElement("span");
+        title.className = "category-title";
+
+        const icon = document.createElement("span");
+        icon.className = "category-icon";
+        icon.textContent = category.icon;
+
+        const name = document.createElement("span");
+        name.textContent = category[lang];
+
+        const arrow = document.createElement("span");
+        arrow.className = "arrow";
+        arrow.textContent = "⌄";
+
+        title.append(icon, name);
+        summary.append(title, arrow);
+
+        const itemsContainer = document.createElement("div");
+        itemsContainer.className = "service-items";
+
+        matchingItems.forEach(item => {
+            const row = document.createElement("div");
+            row.className = "service-item";
+
+            const serviceName = document.createElement("span");
+            serviceName.className = "service-name";
+            serviceName.textContent = item[lang === "ne" ? 1 : 0];
+
+            const number = document.createElement("a");
+            number.className = "service-number";
+            number.href = "tel:" + item[2];
+            number.textContent = item[2];
+            number.setAttribute("aria-label", "Call " + item[0] + " at " + item[2]);
+
+            row.append(serviceName, number);
+            itemsContainer.appendChild(row);
+        });
+
+        details.append(summary, itemsContainer);
+
+        if (query) details.open = true;
+
+        serviceList.appendChild(details);
+    });
+
+    noResults.style.display = visibleCategories === 0 ? "block" : "none";
+}
+
+searchInput.addEventListener("input", renderServices);
+
+/* LOCATION SHARING */
+
+const locateButton = document.getElementById("locate");
+const locationResult = document.getElementById("locationResult");
+
+locateButton.addEventListener("click", () => {
+    const lang = getLanguage();
+
+    if (!navigator.geolocation) {
+        locationResult.textContent = lang === "ne"
+            ? "तपाईंको ब्राउजरले स्थान सेवा समर्थन गर्दैन।"
+            : "Your browser does not support location services.";
+        return;
+    }
+
+    locateButton.disabled = true;
+    locateButton.textContent = lang === "ne"
+        ? "स्थान प्राप्त हुँदैछ..."
+        : "Getting location...";
+
+    navigator.geolocation.getCurrentPosition(
+        position => {
+            const latitude = position.coords.latitude;
+            const longitude = position.coords.longitude;
+
+            const mapUrl = "https://www.openstreetmap.org/?mlat="
+                + encodeURIComponent(latitude)
+                + "&mlon=" + encodeURIComponent(longitude)
+                + "#map=16/" + encodeURIComponent(latitude)
+                + "/" + encodeURIComponent(longitude);
+
+            locationResult.replaceChildren();
+
+            const coordinates = document.createElement("p");
+            coordinates.textContent =
+                (lang === "ne" ? "अक्षांश: " : "Latitude: ") + latitude.toFixed(6)
+                + " | "
+                + (lang === "ne" ? "देशान्तर: " : "Longitude: ") + longitude.toFixed(6);
+
+            const mapLink = document.createElement("a");
+            mapLink.href = mapUrl;
+            mapLink.target = "_blank";
+            mapLink.rel = "noopener noreferrer";
+            mapLink.textContent = lang === "ne"
+                ? "नक्सामा स्थान हेर्नुहोस्"
+                : "View location on map";
+
+            locationResult.append(coordinates, mapLink);
+
+            locateButton.disabled = false;
+            locateButton.textContent = lang === "ne"
+                ? "मेरो हालको स्थान देखाउनुहोस्"
+                : "Use My Current Location";
+        },
+
+        error => {
+            const messages = getLanguage() === "ne"
+                ? {
+                    1: "स्थान अनुमति अस्वीकार गरियो। कृपया ब्राउजर सेटिङमा अनुमति दिनुहोस्।",
+                    2: "तपाईंको स्थान प्राप्त गर्न सकिएन।",
+                    3: "स्थान प्राप्त गर्ने समय समाप्त भयो। पुनः प्रयास गर्नुहोस्।"
+                }
+                : {
+                    1: "Location permission was denied. Please allow it in your browser settings.",
+                    2: "Your location could not be determined.",
+                    3: "Location request timed out. Please try again."
+                };
+
+            locationResult.textContent =
+                messages[error.code] || (getLanguage() === "ne"
+                    ? "स्थान प्राप्त गर्दा समस्या भयो।"
+                    : "An error occurred while getting your location.");
+
+            locateButton.disabled = false;
+            locateButton.textContent = getLanguage() === "ne"
+                ? "मेरो हालको स्थान देखाउनुहोस्"
+                : "Use My Current Location";
+        },
+
+        {
+            enableHighAccuracy: true,
+            timeout: 15000,
+            maximumAge: 0
+        }
+    );
+});
+
+/* LANGUAGE SUPPORT */
+
+function updateLanguage() {
+    const lang = getLanguage();
+
+    document.querySelectorAll("[data-en][data-ne]").forEach(element => {
+        element.textContent = element.getAttribute("data-" + lang);
+    });
+
+    searchInput.placeholder = searchInput.getAttribute(
+        "data-" + lang + "-placeholder"
+    );
+
+    searchInput.setAttribute(
+        "aria-label",
+        lang === "ne" ? "आपतकालीन सेवाहरू खोज्नुहोस्" : "Search emergency services"
+    );
+
+    renderServices();
+}
+
+/* Initial language and service rendering */
+
+updateLanguage();
+
+/* Respond if prefs.js changes the document language */
+
+const languageObserver = new MutationObserver(updateLanguage);
+
+languageObserver.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["lang"]
+});
+</script>
+
+</body>
+</html>

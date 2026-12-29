@@ -1,0 +1,1520 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102b50">
+<meta name="description" content="NAGARIK ONE Health Services - Find hospitals, blood availability, vaccination information and emergency assistance.">
+<title>Health Services | NAGARIK ONE</title>
+
+<script src="prefs.js"></script>
+
+<style>
+:root {
+    --navy: #102b50;
+    --navy-dark: #091d38;
+    --blue: #2463a6;
+    --blue-light: #edf4fc;
+    --red: #c8102e;
+    --green: #16845b;
+    --background: #f4f7fb;
+    --surface: #ffffff;
+    --text: #243247;
+    --muted: #6d7b90;
+    --border: #e1e7f0;
+    --shadow: 0 8px 28px rgba(16,43,80,.07);
+    --radius: 16px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: var(--background);
+    color: var(--text);
+    font-family: Arial, Helvetica, sans-serif;
+    line-height: 1.6;
+}
+
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+[hidden] { display: none !important; }
+
+main {
+    max-width: 1180px;
+    margin: auto;
+    padding: 24px 18px 55px;
+}
+
+/* HERO */
+
+.hero {
+    position: relative;
+    overflow: hidden;
+    padding: 38px;
+    border-radius: 22px;
+    color: white;
+    background: linear-gradient(120deg, #102b50, #1e548d);
+    box-shadow: var(--shadow);
+    margin-bottom: 25px;
+}
+
+.hero::after {
+    content: "+";
+    position: absolute;
+    right: 55px;
+    top: -55px;
+    font-size: 260px;
+    line-height: 1;
+    font-weight: 700;
+    color: rgba(255,255,255,.055);
+    pointer-events: none;
+}
+
+.hero-content {
+    position: relative;
+    z-index: 1;
+    max-width: 700px;
+}
+
+.hero-label {
+    display: inline-block;
+    background: rgba(255,255,255,.14);
+    padding: 6px 13px;
+    border-radius: 30px;
+    font-size: .78rem;
+    font-weight: 700;
+    letter-spacing: .7px;
+    margin-bottom: 12px;
+}
+
+.hero h1 {
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    margin: 0 0 10px;
+    line-height: 1.2;
+}
+
+.hero p {
+    color: #e0eaf6;
+    max-width: 590px;
+    margin: 0;
+}
+
+.hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+.hero-actions a {
+    display: inline-block;
+    padding: 10px 17px;
+    border-radius: 9px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: .9rem;
+    background: white;
+    color: var(--navy);
+}
+
+.hero-actions a.secondary {
+    background: rgba(255,255,255,.12);
+    border: 1px solid rgba(255,255,255,.4);
+    color: white;
+}
+
+/* QUICK ACCESS */
+
+.quick-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.quick-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 19px;
+    box-shadow: var(--shadow);
+}
+
+.quick-link {
+    appearance: none;
+    width: 100%;
+    text-align: left;
+    font-family: inherit;
+    color: var(--text);
+    cursor: pointer;
+    transition: transform .2s, box-shadow .2s, border-color .2s;
+}
+
+.quick-link:hover {
+    transform: translateY(-4px);
+    border-color: var(--blue);
+    box-shadow: 0 12px 30px rgba(16,43,80,.12);
+}
+
+.quick-link:focus-visible {
+    outline: 3px solid var(--blue);
+    outline-offset: 3px;
+}
+
+.card-link {
+    display: inline-block;
+    margin-top: 12px;
+    color: var(--blue);
+    font-size: .85rem;
+    font-weight: 700;
+}
+
+.quick-icon {
+    width: 43px;
+    height: 43px;
+    display: grid;
+    place-items: center;
+    background: var(--blue-light);
+    border-radius: 12px;
+    font-size: 1.3rem;
+    margin-bottom: 10px;
+}
+
+.quick-card h3 {
+    margin: 0;
+    color: var(--navy);
+    font-size: 1rem;
+}
+
+.quick-card p {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: .84rem;
+}
+
+/* SECTION HEADING */
+
+.section-heading { margin: 27px 0 13px; }
+
+.section-heading h2 {
+    margin: 0;
+    color: var(--navy);
+    font-size: 1.35rem;
+}
+
+.section-heading p {
+    color: var(--muted);
+    margin: 3px 0 0;
+    font-size: .9rem;
+}
+
+/* TABS */
+
+.tabs-wrapper {
+    background: white;
+    padding: 8px;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    box-shadow: var(--shadow);
+    margin-bottom: 17px;
+}
+
+.tabs {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 7px;
+}
+
+.tabs button {
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--navy);
+    padding: 12px 7px;
+    font-size: .87rem;
+    font-weight: 700;
+    transition: .2s;
+}
+
+.tabs button:hover { background: var(--blue-light); }
+
+.tabs button[aria-pressed="true"] {
+    background: var(--navy);
+    color: white;
+}
+
+/* MAIN VIEW */
+
+.view-panel {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 25px;
+    box-shadow: var(--shadow);
+    min-height: 300px;
+}
+
+.view-panel h2 {
+    margin: 0 0 5px;
+    color: var(--navy);
+    font-size: 1.4rem;
+}
+
+.view-description {
+    color: var(--muted);
+    margin: 0 0 20px;
+    font-size: .9rem;
+}
+
+/* INPUTS */
+
+input, select {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #ccd5e2;
+    border-radius: 9px;
+    background: white;
+    color: var(--text);
+    outline: none;
+    margin: 5px 0;
+}
+
+input:focus, select:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(36,99,166,.1);
+}
+
+.search-box {
+    position: relative;
+    margin-bottom: 17px;
+}
+
+.search-box input { padding-left: 42px; }
+
+.search-icon {
+    position: absolute;
+    left: 14px;
+    top: 18px;
+}
+
+/* BUTTONS */
+
+.action-button {
+    background: var(--navy);
+    color: white;
+    padding: 11px 16px;
+    border: 0;
+    border-radius: 9px;
+    font-weight: 700;
+}
+
+.action-button:hover { background: var(--blue); }
+.danger-button { background: var(--red); }
+
+/* HOSPITAL DETAILS */
+
+.hospital-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 13px;
+}
+
+.hospital-card {
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 0;
+    overflow: hidden;
+    background: white;
+}
+
+.hospital-card summary {
+    cursor: pointer;
+    list-style: none;
+    padding: 17px;
+    color: var(--navy);
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.hospital-card summary::-webkit-details-marker { display: none; }
+
+.hospital-card summary::after {
+    content: "+";
+    color: var(--blue);
+    font-size: 1.4rem;
+}
+
+.hospital-card[open] summary::after { content: "−"; }
+
+.hospital-card[open] summary { background: var(--blue-light); }
+
+.hospital-content {
+    padding: 15px 17px;
+    border-top: 1px solid var(--border);
+}
+
+.row {
+    display: grid;
+    grid-template-columns: 125px minmax(0, 1fr);
+    gap: 10px;
+    padding: 9px 0;
+    border-bottom: 1px solid #edf0f5;
+    overflow-wrap: anywhere;
+    font-size: .9rem;
+}
+
+.row:last-child { border-bottom: 0; }
+.row b { color: var(--navy); }
+
+.row a {
+    color: var(--blue);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.row a:hover { text-decoration: underline; }
+
+.blood-heading {
+    color: var(--navy);
+    font-size: .95rem;
+    margin: 17px 0 8px;
+}
+
+/* TABLES */
+
+.scroll {
+    width: 100%;
+    overflow-x: auto;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 480px;
+    background: white;
+}
+
+th, td {
+    padding: 12px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    font-size: .88rem;
+}
+
+th {
+    background: #edf3fa;
+    color: var(--navy);
+    font-weight: 700;
+}
+
+tr:last-child td { border-bottom: 0; }
+tbody tr:hover { background: #f7faff; }
+
+/* COMPARISON */
+
+.compare-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-bottom: 18px;
+}
+
+.compare-label {
+    font-size: .84rem;
+    font-weight: 700;
+    color: var(--navy);
+}
+
+/* BLOOD */
+
+.blood-filter {
+    max-width: 320px;
+    margin-bottom: 18px;
+}
+
+.blood-unit {
+    display: inline-block;
+    padding: 5px 10px;
+    background: #e9f7f0;
+    color: var(--green);
+    border-radius: 7px;
+    font-weight: 700;
+}
+
+/* EMERGENCY */
+
+.emergency-banner {
+    background: #fff2f3;
+    border: 1px solid #f3cbd1;
+    border-radius: 12px;
+    padding: 15px;
+    margin-bottom: 20px;
+}
+
+.emergency-banner h3 {
+    color: var(--red);
+    margin: 0 0 5px;
+}
+
+.emergency-banner p {
+    color: #71343c;
+    margin: 0;
+    font-size: .88rem;
+}
+
+.emergency-card {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    margin: 12px 0;
+}
+
+.emergency-card h3 {
+    color: var(--navy);
+    margin: 0 0 5px;
+    font-size: 1rem;
+}
+
+.emergency-card p {
+    color: var(--muted);
+    font-size: .86rem;
+    margin: 5px 0;
+}
+
+.emergency-card a {
+    color: var(--blue);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.first-aid-list details {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin: 9px 0;
+    padding: 14px;
+}
+
+.first-aid-list summary {
+    color: var(--navy);
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.first-aid-list p {
+    color: var(--text);
+    font-size: .9rem;
+    margin-bottom: 0;
+}
+
+/* EMPTY AND ERROR STATES */
+
+.empty-state {
+    padding: 30px 15px;
+    text-align: center;
+    color: var(--muted);
+    background: #f7f9fc;
+    border: 1px dashed #ccd5e2;
+    border-radius: 12px;
+}
+
+.empty-state strong {
+    display: block;
+    color: var(--navy);
+    margin-bottom: 5px;
+}
+
+.notice {
+    padding: 13px 15px;
+    border-radius: 10px;
+    background: #edf4fc;
+    color: var(--navy);
+    font-size: .85rem;
+    margin-top: 20px;
+}
+
+.page-note {
+    text-align: center;
+    color: var(--muted);
+    font-size: .78rem;
+    margin-top: 20px;
+}
+
+/* =====================================================
+   COMMON NAGARIK ONE FOOTER
+===================================================== */
+
+.site-footer {
+    background: var(--navy-dark);
+    color: white;
+    margin-top: 45px;
+}
+
+.footer-main {
+    max-width: 1180px;
+    margin: auto;
+    padding: 48px 18px 35px;
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr 1fr;
+    gap: 35px;
+}
+
+.footer-brand h2 {
+    margin: 0 0 12px;
+    font-size: 1.55rem;
+    letter-spacing: .5px;
+    color: white;
+}
+
+.footer-brand p {
+    color: #c5d2e2;
+    font-size: .9rem;
+    line-height: 1.8;
+    max-width: 300px;
+    margin: 0;
+}
+
+.footer-column h3 {
+    font-size: .98rem;
+    margin: 0 0 16px;
+    color: white;
+}
+
+.footer-column a {
+    display: block;
+    color: #c5d2e2;
+    text-decoration: none;
+    font-size: .86rem;
+    margin: 11px 0;
+    transition: color .2s, padding-left .2s;
+}
+
+.footer-column a:hover {
+    color: white;
+    padding-left: 4px;
+}
+
+.footer-project-note {
+    max-width: 1180px;
+    margin: auto;
+    padding: 17px 18px;
+    border-top: 1px solid rgba(255,255,255,.14);
+    color: #c5d2e2;
+    font-size: .84rem;
+    line-height: 1.7;
+}
+
+.footer-bottom {
+    background: #06162c;
+    padding: 17px 18px;
+}
+
+.footer-bottom-inner {
+    max-width: 1180px;
+    margin: auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.footer-bottom p {
+    color: #aebed1;
+    font-size: .8rem;
+    margin: 0;
+}
+
+.footer-tagline {
+    color: white !important;
+    font-weight: 700;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:760px) {
+    main { padding: 15px 12px 40px; }
+
+    .hero { padding: 27px 22px; }
+
+    .quick-grid { grid-template-columns: 1fr; }
+
+    .tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+    .tabs button:last-child { grid-column: span 2; }
+
+    .hospital-list { grid-template-columns: 1fr; }
+
+    .view-panel { padding: 17px; }
+
+    .compare-grid { grid-template-columns: 1fr; }
+
+    .row { grid-template-columns: 105px minmax(0, 1fr); }
+
+    .footer-main {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 28px 20px;
+        padding: 35px 18px;
+    }
+
+    .footer-brand { grid-column: span 2; }
+
+    .footer-bottom-inner {
+        flex-direction: column;
+        text-align: center;
+    }
+}
+
+@media(max-width:420px) {
+    .footer-main { grid-template-columns: 1fr; }
+    .footer-brand { grid-column: auto; }
+}
+
+@media(min-width:761px) and (max-width:950px) {
+    .tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+    .footer-main {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+</style>
+</head>
+
+<body>
+
+<main>
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="hero-content">
+            <span class="hero-label">NAGARIK ONE · PUBLIC HEALTH</span>
+
+            <h1 id="heroTitle">Health Services</h1>
+
+            <p id="heroDescription">
+                Access healthcare information, explore hospitals,
+                check blood availability and find essential health services.
+            </p>
+
+            <div class="hero-actions">
+                <a href="#healthFeatures" id="exploreButton">Explore Services</a>
+                <a href="#healthFeatures" class="secondary" id="emergencyButton">Emergency & First Aid</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- QUICK ACCESS -->
+    <section class="quick-grid">
+
+        <button type="button" class="quick-card quick-link" data-tab="hospitals">
+            <div class="quick-icon">🏥</div>
+            <h3 id="quickHospital">Hospital Directory</h3>
+            <p id="quickHospitalText">Find hospitals and their available facilities.</p>
+            <span class="card-link" id="quickHospitalLink">Explore hospitals →</span>
+        </button>
+
+        <button type="button" class="quick-card quick-link" data-tab="blood">
+            <div class="quick-icon">🩸</div>
+            <h3 id="quickBlood">Blood Availability</h3>
+            <p id="quickBloodText">Explore available blood groups.</p>
+            <span class="card-link" id="quickBloodLink">Check availability →</span>
+        </button>
+
+        <button type="button" class="quick-card quick-link" data-tab="aid">
+            <div class="quick-icon">🚑</div>
+            <h3 id="quickEmergency">Emergency Support</h3>
+            <p id="quickEmergencyText">Find emergency contacts and first-aid information.</p>
+            <span class="card-link" id="quickEmergencyLink">Get assistance →</span>
+        </button>
+
+    </section>
+
+    <!-- FEATURES -->
+    <section id="healthFeatures">
+
+        <div class="section-heading">
+            <h2 id="servicesHeading">Health Information & Services</h2>
+            <p id="servicesDescription">Explore the available public health services.</p>
+        </div>
+
+        <div class="tabs-wrapper">
+            <div class="tabs" id="tabs" role="group" aria-label="Health service categories"></div>
+        </div>
+
+        <div class="view-panel" id="view" aria-live="polite">
+            Loading health information...
+        </div>
+
+    </section>
+
+    <div class="notice" id="note"></div>
+
+    <p class="page-note">
+        NAGARIK ONE · Public Service Information Portal
+    </p>
+
+</main>
+
+<!-- =====================================================
+     COMMON FOOTER
+===================================================== -->
+
+<footer class="site-footer">
+
+    <div class="footer-main">
+
+        <div class="footer-brand">
+            <h2>NAGARIK ONE</h2>
+            <p id="footerAbout">
+                Connecting citizens with public services, information and opportunities through one platform.
+            </p>
+        </div>
+
+        <div class="footer-column">
+            <h3 id="footerExploreTitle">Explore</h3>
+            <a href="#" id="footerHome">Home</a>
+            <a href="#" id="footerSpaces">Public Space Finder</a>
+            <a href="#" id="footerHealth">Health Services</a>
+            <a href="#" id="footerEducation">Education & Opportunities</a>
+        </div>
+
+        <div class="footer-column">
+            <h3 id="footerCitizenTitle">Citizen Services</h3>
+            <a href="#" id="footerReports">Complaints & Reports</a>
+            <a href="#" id="footerProgress">Work Progress</a>
+            <a href="#" id="footerReviews">Public Review</a>
+            <a href="#" id="footerSuggestions">Suggestions & Ideas</a>
+        </div>
+
+        <div class="footer-column">
+            <h3 id="footerAboutTitle">About</h3>
+            <a href="#" id="footerPurpose">Our Purpose</a>
+            <a href="#" id="footerProject">Project Information</a>
+            <a href="#" id="footerDisclaimer">Disclaimer</a>
+        </div>
+
+    </div>
+
+    <div class="footer-project-note" id="footerProjectNote">
+        NAGARIK ONE is a student-developed project currently under development.
+        Some features and information are provided for demonstration purposes
+        and may not yet be connected to official public service systems.
+    </div>
+
+    <div class="footer-bottom">
+        <div class="footer-bottom-inner">
+            <p id="footerCopyright">© 2026 NAGARIK ONE. All rights reserved.</p>
+            <p class="footer-tagline" id="footerTagline">
+                Building a more informed and connected community.
+            </p>
+        </div>
+    </div>
+
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+
+<script>
+"use strict";
+
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const $ = id => document.getElementById(id);
+
+const G = ["A+","A-","B+","B-","O+","O-","AB+","AB-"];
+
+const T = (en, ne) =>
+    document.documentElement.lang === "ne" ? ne : en;
+
+/* BASIC ELEMENT HELPERS */
+
+function el(tag, parent, text) {
+    const e = document.createElement(tag);
+
+    if (text !== undefined && text !== null) {
+        e.textContent = String(text);
+    }
+
+    parent.append(e);
+    return e;
+}
+
+function row(box, label, value) {
+    const r = el("div", box);
+    r.className = "row";
+
+    el("b", r, label);
+    el("span", r, value ?? "–");
+
+    return r;
+}
+
+function table(box, heads, rows) {
+    const w = el("div", box);
+    w.className = "scroll";
+
+    const t = el("table", w);
+    const thead = el("thead", t);
+    const tbody = el("tbody", t);
+    const headerRow = el("tr", thead);
+
+    heads.forEach(c => el("th", headerRow, c));
+
+    rows.forEach(cells => {
+        const tr = el("tr", tbody);
+        cells.forEach(c => el("td", tr, c ?? "–"));
+    });
+
+    return t;
+}
+
+function emptyState(box, heading, description) {
+    const d = el("div", box);
+    d.className = "empty-state";
+
+    el("strong", d, heading);
+    el("span", d, description);
+
+    return d;
+}
+
+/* EMERGENCY INFORMATION */
+
+function emergencyData() {
+    const contacts = [
+        {
+            name: "Civil Service Hospital",
+            phone: "01-4793000",
+            type: T(
+                "General contact — verify emergency availability",
+                "सामान्य सम्पर्क — आपतकालीन सेवाको उपलब्धता पुष्टि गर्नुहोस्"
+            )
+        },
+        {
+            name: "Norvic International Hospital",
+            phone: "+977-1-5911623",
+            type: T(
+                "Emergency contact — verify before use",
+                "आपतकालीन सम्पर्क — प्रयोग गर्नुअघि पुष्टि गर्नुहोस्"
+            )
+        },
+        {
+            name: "Grande International Hospital",
+            phone: "+977-9801202545 / 01-5159077",
+            type: T(
+                "Ambulance / emergency contact — verify before use",
+                "एम्बुलेन्स / आपतकालीन सम्पर्क — प्रयोग गर्नुअघि पुष्टि गर्नुहोस्"
+            )
+        },
+        {
+            name: "Bir Hospital",
+            phone: "+977-1-5321988",
+            type: T(
+                "Hospital emergency contact — verify before use",
+                "अस्पताल आपतकालीन सम्पर्क — प्रयोग गर्नुअघि पुष्टि गर्नुहोस्"
+            )
+        }
+    ];
+
+    const tips = [
+        [
+            "Severe Bleeding",
+            "Call emergency services. Ask an adult nearby to help. Apply firm, steady pressure with a clean cloth or gauze. Do not remove an object stuck in a wound.",
+            "धेरै रक्तस्राव",
+            "आपतकालीन सेवामा सम्पर्क गर्नुहोस् र नजिकैको वयस्कको सहयोग लिनुहोस्। सफा कपडा वा गजले लगातार दबाब दिनुहोस्। घाउमा अड्किएको वस्तु ननिकाल्नुहोस्।"
+        ],
+        [
+            "Fainting",
+            "Help the person lie flat if it is safe. Allow fresh air. Do not give food or drink until fully alert. Get urgent help if they do not recover promptly.",
+            "बेहोस हुनु",
+            "सुरक्षित भए व्यक्तिलाई सुत्न सहयोग गर्नुहोस्। ताजा हावा आउन दिनुहोस्। पूर्ण होसमा नआएसम्म खाना वा पानी नदिनुहोस्। चाँडै होस नआएमा तुरुन्त सहायता लिनुहोस्।"
+        ],
+        [
+            "Burns",
+            "Cool the burn under clean, cool running water for 20 minutes if possible. Do not use ice, toothpaste, butter or oils. Cover loosely with a clean dressing.",
+            "पोलेको अवस्था",
+            "सम्भव भए सफा र चिसो बगिरहेको पानीले २० मिनेट चिस्याउनुहोस्। बरफ, टुथपेस्ट, घिउ वा तेल नलगाउनुहोस्। सफा कपडाले हल्का छोप्नुहोस्।"
+        ],
+        [
+            "Seizure",
+            "Move nearby hazards away and protect the person's head. Do not restrain them or put anything in their mouth. Time the seizure. Call emergency services if it lasts over five minutes.",
+            "छारे रोगको दौरा",
+            "नजिकका खतरनाक वस्तु हटाउनुहोस् र टाउको सुरक्षित राख्नुहोस्। व्यक्तिलाई बलपूर्वक नरोक्नुहोस् र मुखमा कुनै वस्तु नराख्नुहोस्। दौरा लागेको समय याद गर्नुहोस्। पाँच मिनेटभन्दा बढी भए आपतकालीन सेवामा सम्पर्क गर्नुहोस्।"
+        ],
+        [
+            "Possible Stroke",
+            "Look for face drooping, arm weakness or speech difficulty. Note when symptoms started and call emergency services immediately. Do not give food, drink or medicine.",
+            "स्ट्रोकको शंका",
+            "अनुहार बाङ्गिनु, हात कमजोर हुनु वा बोल्न कठिनाइ हुनु जस्ता लक्षण हेर्नुहोस्। लक्षण सुरु भएको समय याद गर्नुहोस् र तुरुन्त आपतकालीन सेवामा सम्पर्क गर्नुहोस्। खाना, पानी वा औषधि नदिनुहोस्।"
+        ],
+        [
+            "Chest Pain or Breathing Difficulty",
+            "Call emergency services immediately. Help the person rest in a comfortable position and follow the emergency operator's instructions.",
+            "छाती दुख्ने वा सास फेर्न गाह्रो हुने",
+            "तुरुन्त आपतकालीन सेवामा सम्पर्क गर्नुहोस्। व्यक्तिलाई आरामदायी अवस्थामा बस्न वा रहन सहयोग गर्नुहोस् र आपतकालीन सेवाको निर्देशन पालना गर्नुहोस्।"
+        ]
+    ];
+
+    return { contacts, tips };
+}
+
+/* APPLICATION DATA */
+
+let H = [];
+let V = [];
+let tab = "hospitals";
+
+const TABS = {
+    hospitals: ["Hospitals", "अस्पताल"],
+    compare: ["Compare", "तुलना"],
+    blood: ["Blood Bank", "रक्त सञ्चार केन्द्र"],
+    vaccine: ["Vaccination", "खोप"],
+    aid: ["Emergency and first aid", "आपतकालीन र प्राथमिक उपचार"]
+};
+
+/* HOSPITAL INFORMATION */
+
+function info(box, h) {
+    row(box, T("Location", "स्थान"), h.location);
+    row(box, T("Normal beds", "साधारण शय्या"), h.normal_beds);
+    row(box, T("ICU beds", "आईसीयू शय्या"), h.icu_beds);
+
+    const contacts = [
+        [T("Phone", "फोन"), h.phone, "tel:"],
+        [T("Email", "इमेल"), h.email, "mailto:"]
+    ];
+
+    contacts.forEach(([label, value, prefix]) => {
+        if (!value) return;
+
+        const r = el("div", box);
+        r.className = "row";
+
+        el("b", r, label);
+
+        const a = el("a", r, value);
+        a.href = prefix + value;
+    });
+}
+
+/* HOSPITAL VIEWS */
+
+const views = {
+
+    hospitals(box) {
+        el("h2", box, T("Find Hospitals", "अस्पताल खोज्नुहोस्"));
+
+        el("p", box, T(
+            "Search hospitals by their name or location.",
+            "अस्पतालको नाम वा स्थानअनुसार खोज्नुहोस्।"
+        )).className = "view-description";
+
+        const search = el("div", box);
+        search.className = "search-box";
+
+        el("span", search, "⌕").className = "search-icon";
+
+        const q = el("input", search);
+        q.type = "search";
+        q.placeholder = T(
+            "Search hospital or location...",
+            "अस्पताल वा स्थान खोज्नुहोस्..."
+        );
+
+        q.setAttribute("aria-label", T("Search hospitals", "अस्पताल खोज्नुहोस्"));
+
+        const list = el("div", box);
+        list.className = "hospital-list";
+
+        const none = emptyState(
+            box,
+            T("Hospital not found", "अस्पताल भेटिएन"),
+            T(
+                "Try searching with another name or location.",
+                "अर्को नाम वा स्थान प्रयोग गरेर खोज्नुहोस्।"
+            )
+        );
+
+        none.hidden = true;
+
+        function draw() {
+            list.textContent = "";
+
+            H.forEach(h => {
+                const d = el("details", list);
+                d.className = "hospital-card";
+
+                el("summary", d, h.name);
+
+                const content = el("div", d);
+                content.className = "hospital-content";
+
+                info(content, h);
+
+                el("h3", content, T("Blood stock", "उपलब्ध रगत"))
+                    .className = "blood-heading";
+
+                table(content, G, [
+                    G.map(g => h.blood?.[g] ?? "–")
+                ]);
+            });
+
+            filter();
+        }
+
+        function filter() {
+            const searchText = q.value.trim().toLowerCase();
+            let count = 0;
+
+            list.querySelectorAll("details").forEach((d, index) => {
+                const h = H[index];
+
+                const searchable = [
+                    h.name,
+                    h.location
+                ].filter(Boolean).join(" ").toLowerCase();
+
+                const visible = searchable.includes(searchText);
+
+                d.hidden = !visible;
+                if (visible) count++;
+            });
+
+            none.hidden = count !== 0;
+        }
+
+        q.addEventListener("input", filter);
+        draw();
+    },
+
+    compare(box) {
+        el("h2", box, T("Compare Hospitals", "अस्पताल तुलना गर्नुहोस्"));
+
+        el("p", box, T(
+            "Compare hospital facilities and available blood groups.",
+            "अस्पतालका सुविधा र उपलब्ध रक्त समूह तुलना गर्नुहोस्।"
+        )).className = "view-description";
+
+        if (!H.length) {
+            emptyState(
+                box,
+                T("No hospitals available", "अस्पताल उपलब्ध छैनन्"),
+                T("Hospital records could not be found.", "अस्पतालको विवरण फेला परेन।")
+            );
+            return;
+        }
+
+        const grid = el("div", box);
+        grid.className = "compare-grid";
+
+        function picker(label) {
+            const group = el("div", grid);
+            el("label", group, label).className = "compare-label";
+
+            const select = el("select", group);
+
+            H.forEach(h => {
+                select.add(new Option(h.name, h.id));
+            });
+
+            return select;
+        }
+
+        const a = picker(T("First hospital", "पहिलो अस्पताल"));
+        const b = picker(T("Second hospital", "दोस्रो अस्पताल"));
+
+        if (H[1]) b.value = H[1].id;
+
+        const out = el("div", box);
+
+        function draw() {
+            out.textContent = "";
+
+            const x = H.find(h => h.id == a.value);
+            const y = H.find(h => h.id == b.value);
+
+            if (!x || !y) return;
+
+            table(out, [
+                T("Facilities", "सुविधा"),
+                x.name,
+                y.name
+            ], [
+                [T("Location", "स्थान"), x.location, y.location],
+                [T("Normal beds", "साधारण शय्या"), x.normal_beds, y.normal_beds],
+                [T("ICU beds", "आईसीयू शय्या"), x.icu_beds, y.icu_beds],
+                ...G.map(g => [
+                    g,
+                    x.blood?.[g] ?? "–",
+                    y.blood?.[g] ?? "–"
+                ])
+            ]);
+        }
+
+        a.onchange = draw;
+        b.onchange = draw;
+        draw();
+    },
+
+    blood(box) {
+        el("h2", box, T("Blood Availability", "रक्त उपलब्धता"));
+
+        el("p", box, T(
+            "Explore blood-group availability reported by hospitals.",
+            "अस्पतालहरूले उपलब्ध गराएको रक्त समूहको विवरण हेर्नुहोस्।"
+        )).className = "view-description";
+
+        const filter = el("div", box);
+        filter.className = "blood-filter";
+
+        const s = el("select", filter);
+
+        s.add(new Option(T("All blood groups", "सबै रक्त समूह"), ""));
+        G.forEach(g => s.add(new Option(g, g)));
+
+        const out = el("div", box);
+
+        function draw() {
+            out.textContent = "";
+
+            const rows = H.flatMap(h =>
+                G.filter(g =>
+                    (!s.value || g === s.value) &&
+                    h.blood?.[g] !== undefined &&
+                    h.blood?.[g] !== null
+                ).map(g => [
+                    h.name,
+                    g,
+                    h.blood[g]
+                ])
+            );
+
+            if (!rows.length) {
+                emptyState(
+                    out,
+                    T("No blood records found", "रक्त विवरण भेटिएन"),
+                    T(
+                        "There are currently no matching blood availability records.",
+                        "हाल मिल्दो रक्त उपलब्धताको विवरण छैन।"
+                    )
+                );
+                return;
+            }
+
+            table(out, [
+                T("Hospital", "अस्पताल"),
+                T("Blood group", "रक्त समूह"),
+                T("Available units", "उपलब्ध युनिट")
+            ], rows);
+        }
+
+        s.onchange = draw;
+        draw();
+    },
+
+    vaccine(box) {
+        el("h2", box, T("Vaccination Information", "खोपसम्बन्धी जानकारी"));
+
+        el("p", box, T(
+            "View vaccination information and schedules available in the database.",
+            "डाटाबेसमा उपलब्ध खोपसम्बन्धी जानकारी र तालिका हेर्नुहोस्।"
+        )).className = "view-description";
+
+        if (!V.length) {
+            emptyState(
+                box,
+                T("No vaccination records", "खोपको विवरण उपलब्ध छैन"),
+                T(
+                    "No vaccination programs have been added yet.",
+                    "अहिलेसम्म कुनै खोप कार्यक्रम थपिएको छैन।"
+                )
+            );
+            return;
+        }
+
+        table(box, [
+            T("Hospital", "अस्पताल"),
+            T("Vaccine", "खोप"),
+            T("Disease", "रोग"),
+            T("Date", "मिति"),
+            T("Time", "समय"),
+            T("Age group", "उमेर समूह")
+        ], V.map(v => [
+            H.find(h => h.id === v.hospital_id)?.name || "–",
+            v.vaccine,
+            v.disease,
+            v.date,
+            v.time,
+            v.age
+        ]));
+    },
+
+    aid(box) {
+        el("h2", box, T("Emergency & First Aid", "आपतकालीन सेवा तथा प्राथमिक उपचार"));
+
+        el("p", box, T(
+            "Important health contacts and basic first-aid information.",
+            "महत्त्वपूर्ण स्वास्थ्य सम्पर्क तथा प्राथमिक उपचारसम्बन्धी आधारभूत जानकारी।"
+        )).className = "view-description";
+
+        const banner = el("div", box);
+        banner.className = "emergency-banner";
+
+        el("h3", banner, T("Emergency assistance", "आपतकालीन सहायता"));
+
+        el("p", banner, T(
+            "For a medical emergency, contact local emergency services or visit the nearest appropriate health facility immediately.",
+            "स्वास्थ्यसम्बन्धी आपतकालीन अवस्थामा स्थानीय आपतकालीन सेवामा सम्पर्क गर्नुहोस् वा नजिकको उपयुक्त स्वास्थ्य संस्थामा तुरुन्त जानुहोस्।"
+        ));
+
+        const { contacts, tips } = emergencyData();
+
+        contacts.forEach(c => {
+            const card = el("article", box);
+            card.className = "emergency-card";
+
+            el("h3", card, c.name);
+            el("p", card, c.type);
+
+            c.phone.split(" / ").forEach(p => {
+                const phone = el("p", card);
+                const a = el("a", phone, "📞 " + p);
+                a.href = "tel:" + p.replace(/[^\d+]/g, "");
+            });
+        });
+
+        el("h2", box, T("First Aid Information", "प्राथमिक उपचारसम्बन्धी जानकारी"));
+
+        el("p", box, T(
+            "These tips are general information and do not replace professional medical care.",
+            "यी सुझावहरू सामान्य जानकारीका लागि हुन् र व्यावसायिक स्वास्थ्य उपचारको विकल्प होइनन्।"
+        )).className = "view-description";
+
+        const aidList = el("div", box);
+        aidList.className = "first-aid-list";
+
+        tips.forEach(t => {
+            const d = el("details", aidList);
+            el("summary", d, T(t[0], t[2]));
+            el("p", d, T(t[1], t[3]));
+        });
+    }
+};
+
+/* TAB NAVIGATION */
+
+function show() {
+    [...$("tabs").children].forEach(button => {
+        button.setAttribute(
+            "aria-pressed",
+            button.dataset.k === tab ? "true" : "false"
+        );
+    });
+
+    const view = $("view");
+    view.textContent = "";
+    view.setAttribute("aria-busy", "false");
+
+    views[tab](view);
+}
+
+/* PAGE TEXT */
+
+function updatePageText() {
+    $("heroTitle").textContent = T("Health Services", "स्वास्थ्य सेवाहरू");
+
+    $("heroDescription").textContent = T(
+        "Access healthcare information, explore hospitals, check blood availability and find essential health services.",
+        "स्वास्थ्यसम्बन्धी जानकारी प्राप्त गर्नुहोस्, अस्पताल खोज्नुहोस्, रगतको उपलब्धता हेर्नुहोस् र आवश्यक स्वास्थ्य सेवाहरू पत्ता लगाउनुहोस्।"
+    );
+
+    $("exploreButton").textContent = T("Explore Services", "सेवाहरू हेर्नुहोस्");
+    $("emergencyButton").textContent = T("Emergency & First Aid", "आपतकालीन तथा प्राथमिक उपचार");
+
+    $("quickHospital").textContent = T("Hospital Directory", "अस्पताल सूची");
+    $("quickHospitalText").textContent = T(
+        "Find hospitals and their available facilities.",
+        "अस्पताल र उपलब्ध सुविधाहरू खोज्नुहोस्।"
+    );
+    $("quickHospitalLink").textContent = T("Explore hospitals →", "अस्पताल हेर्नुहोस् →");
+
+    $("quickBlood").textContent = T("Blood Availability", "रगतको उपलब्धता");
+    $("quickBloodText").textContent = T(
+        "Explore available blood groups.",
+        "उपलब्ध रक्त समूहहरू हेर्नुहोस्।"
+    );
+    $("quickBloodLink").textContent = T("Check availability →", "उपलब्धता हेर्नुहोस् →");
+
+    $("quickEmergency").textContent = T("Emergency Support", "आपतकालीन सहायता");
+    $("quickEmergencyText").textContent = T(
+        "Find emergency contacts and first-aid information.",
+        "आपतकालीन सम्पर्क र प्राथमिक उपचारसम्बन्धी जानकारी पाउनुहोस्।"
+    );
+    $("quickEmergencyLink").textContent = T("Get assistance →", "सहायता पाउनुहोस् →");
+
+    $("servicesHeading").textContent = T(
+        "Health Information & Services",
+        "स्वास्थ्य जानकारी तथा सेवाहरू"
+    );
+
+    $("servicesDescription").textContent = T(
+        "Explore the available public health services.",
+        "उपलब्ध सार्वजनिक स्वास्थ्य सेवाहरू हेर्नुहोस्।"
+    );
+
+    updateFooterText();
+}
+
+/* FOOTER TRANSLATIONS */
+
+function updateFooterText() {
+    const footerTranslations = {
+        footerAbout: [
+            "Connecting citizens with public services, information and opportunities through one platform.",
+            "सार्वजनिक सेवा, सूचना र अवसरहरूलाई एउटै प्लेटफर्ममार्फत नागरिकसँग जोड्दै।"
+        ],
+        footerExploreTitle: ["Explore", "अन्वेषण गर्नुहोस्"],
+        footerHome: ["Home", "गृहपृष्ठ"],
+        footerSpaces: ["Public Space Finder", "सार्वजनिक स्थान खोज्नुहोस्"],
+        footerHealth: ["Health Services", "स्वास्थ्य सेवाहरू"],
+        footerEducation: ["Education & Opportunities", "शिक्षा तथा अवसरहरू"],
+        footerCitizenTitle: ["Citizen Services", "नागरिक सेवाहरू"],
+        footerReports: ["Complaints & Reports", "गुनासो तथा रिपोर्टहरू"],
+        footerProgress: ["Work Progress", "कार्य प्रगति"],
+        footerReviews: ["Public Review", "सार्वजनिक समीक्षा"],
+        footerSuggestions: ["Suggestions & Ideas", "सुझाव तथा विचारहरू"],
+        footerAboutTitle: ["About", "हाम्रो बारेमा"],
+        footerPurpose: ["Our Purpose", "हाम्रो उद्देश्य"],
+        footerProject: ["Project Information", "परियोजनाको जानकारी"],
+        footerDisclaimer: ["Disclaimer", "अस्वीकरण"],
+        footerProjectNote: [
+            "NAGARIK ONE is a student-developed project currently under development. Some features and information are provided for demonstration purposes and may not yet be connected to official public service systems.",
+            "NAGARIK ONE विद्यार्थीहरूद्वारा विकसित भइरहेको परियोजना हो। केही सुविधाहरू तथा जानकारीहरू प्रदर्शनका लागि राखिएका छन् र हालसम्म आधिकारिक सार्वजनिक सेवा प्रणालीसँग जोडिएका नहुन सक्छन्।"
+        ],
+        footerCopyright: [
+            "© 2026 NAGARIK ONE. All rights reserved.",
+            "© २०२६ NAGARIK ONE। सर्वाधिकार सुरक्षित।"
+        ],
+        footerTagline: [
+            "Building a more informed and connected community.",
+            "थप जानकार र एकताबद्ध समुदाय निर्माण गर्दै।"
+        ]
+    };
+
+    Object.entries(footerTranslations).forEach(([id, values]) => {
+        const element = $(id);
+        if (element) {
+            element.textContent = T(values[0], values[1]);
+        }
+    });
+}
+
+/* LOAD DATA FROM EXISTING SUPABASE TABLES */
+
+async function loadHealthData() {
+    $("view").textContent = T(
+        "Loading health information...",
+        "स्वास्थ्यसम्बन्धी जानकारी लोड हुँदैछ..."
+    );
+
+    $("view").setAttribute("aria-busy", "true");
+
+    try {
+        const [h, v] = await Promise.all([
+            db.from("health_hospitals").select().order("id"),
+            db.from("health_vaccines").select().order("date")
+        ]);
+
+        if (h.error) throw h.error;
+        if (v.error) throw v.error;
+
+        H = h.data || [];
+        V = v.data || [];
+
+        show();
+
+    } catch (error) {
+        console.error("Health data loading error:", error);
+
+        $("view").textContent = "";
+
+        const errorBox = el("div", $("view"));
+        errorBox.className = "empty-state";
+
+        el(
+            "strong",
+            errorBox,
+            T("Unable to load health information", "स्वास्थ्य जानकारी लोड गर्न सकिएन")
+        );
+
+        el(
+            "p",
+            errorBox,
+            T(
+                "Please check your internet connection or try again.",
+                "कृपया इन्टरनेट जडान जाँच गर्नुहोस् वा फेरि प्रयास गर्नुहोस्।"
+            )
+        );
+
+        const retry = el(
+            "button",
+            errorBox,
+            T("Try Again", "फेरि प्रयास गर्नुहोस्")
+        );
+
+        retry.className = "action-button";
+        retry.onclick = loadHealthData;
+    }
+}
+
+/* INITIALIZE */
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    updatePageText();
+
+    $("note").textContent = T(
+        "This is a student-developed project currently under development. The hospital directory, bed availability, blood availability and vaccination information are demonstration features and have not yet been officially implemented or connected to verified hospital data.",
+        "यो विद्यार्थीहरूद्वारा विकसित गरिएको परियोजना हो र हाल विकासकै क्रममा छ। अस्पताल सूची, शय्या उपलब्धता, रगत उपलब्धता तथा खोपसम्बन्धी जानकारीहरू प्रदर्शनका लागि राखिएका हुन् र हालसम्म आधिकारिक रूपमा कार्यान्वयन वा प्रमाणित अस्पतालको तथ्याङ्कसँग जोडिएका छैनन्।"
+    );
+
+    Object.entries(TABS).forEach(([key, names]) => {
+        const button = el("button", $("tabs"), T(...names));
+
+        button.type = "button";
+        button.dataset.k = key;
+        button.setAttribute("aria-pressed", "false");
+
+        button.onclick = () => {
+            tab = key;
+            show();
+        };
+    });
+
+    /* QUICK ACCESS CARD NAVIGATION */
+
+    document.querySelectorAll(".quick-link").forEach(card => {
+        card.addEventListener("click", () => {
+            tab = card.dataset.tab;
+            show();
+
+            $("healthFeatures").scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+        });
+    });
+
+    loadHealthData();
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,816 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#102b50">
+<meta name="description" content="Public notices and announcements through NAGARIK ONE.">
+<title>Notices & Announcements | NAGARIK ONE</title>
+
+<script src="prefs.js"></script>
+
+<style>
+:root {
+    --navy: #102b50;
+    --navy-dark: #091d38;
+    --red: #c8102e;
+    --background: #f4f6fa;
+    --white: #ffffff;
+    --text: #1d2939;
+    --muted: #667085;
+    --border: #e1e6ef;
+    --shadow: 0 5px 20px rgba(16,43,80,.07);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--background);
+    color: var(--text);
+}
+
+a {
+    text-decoration: none;
+}
+
+/* HEADER */
+
+header {
+    background: var(--navy);
+    color: white;
+    border-bottom: 4px solid var(--red);
+}
+
+.header-inner {
+    max-width: 1150px;
+    margin: auto;
+    padding: 17px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.brand {
+    color: white;
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: .7px;
+}
+
+.brand span {
+    color: #f15b70;
+}
+
+.home-link {
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 9px 14px;
+    border: 1px solid rgba(255,255,255,.35);
+    border-radius: 7px;
+    transition: .2s;
+}
+
+.home-link:hover {
+    background: white;
+    color: var(--navy);
+}
+
+/* HERO */
+
+.hero {
+    background: linear-gradient(120deg, var(--navy-dark), var(--navy));
+    color: white;
+    padding: 54px 20px 65px;
+}
+
+.hero-inner {
+    max-width: 1050px;
+    margin: auto;
+}
+
+.hero-label {
+    display: inline-block;
+    background: rgba(255,255,255,.12);
+    border: 1px solid rgba(255,255,255,.2);
+    padding: 7px 13px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+    margin-bottom: 16px;
+}
+
+.hero h1 {
+    font-size: clamp(30px, 5vw, 43px);
+    line-height: 1.15;
+    margin: 0 0 13px;
+    font-weight: 800;
+}
+
+.hero p {
+    color: #d8e2f0;
+    max-width: 620px;
+    line-height: 1.7;
+    font-size: 15px;
+    margin: 0;
+}
+
+/* MAIN */
+
+main {
+    max-width: 1050px;
+    margin: -27px auto 60px;
+    padding: 0 20px;
+    position: relative;
+}
+
+.notice-panel {
+    background: white;
+    border-radius: 14px;
+    padding: 25px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.section-heading h2 {
+    margin: 0;
+    font-size: 21px;
+    color: var(--navy);
+}
+
+.result-count {
+    font-size: 13px;
+    color: var(--muted);
+    background: #f1f4f9;
+    padding: 7px 12px;
+    border-radius: 20px;
+}
+
+/* SEARCH */
+
+.search-area {
+    position: relative;
+    margin-bottom: 24px;
+}
+
+.search-area input {
+    width: 100%;
+    padding: 15px 17px 15px 46px;
+    border: 1px solid #d6deea;
+    border-radius: 9px;
+    font-size: 15px;
+    outline: none;
+    background: #fbfcfe;
+    color: var(--text);
+    transition: .2s;
+}
+
+.search-area input:focus {
+    border-color: var(--navy);
+    box-shadow: 0 0 0 3px rgba(16,43,80,.09);
+}
+
+.search-icon {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 18px;
+    pointer-events: none;
+}
+
+/* NOTICE CARDS */
+
+#list {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+}
+
+.notice-card {
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: white;
+    overflow: hidden;
+    transition: .2s;
+}
+
+.notice-card:hover {
+    border-color: #b8c7dc;
+    box-shadow: 0 4px 15px rgba(16,43,80,.06);
+}
+
+.notice-card[open] {
+    border-color: #b8c7dc;
+}
+
+.notice-card summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 19px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+.notice-card summary::-webkit-details-marker {
+    display: none;
+}
+
+.notice-info {
+    min-width: 0;
+}
+
+.office-label {
+    display: inline-block;
+    color: var(--red);
+    background: #fff1f2;
+    padding: 5px 9px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .4px;
+    margin-bottom: 9px;
+    overflow-wrap: anywhere;
+}
+
+.notice-title {
+    color: var(--navy);
+    font-size: 16px;
+    font-weight: 750;
+    line-height: 1.5;
+    margin-bottom: 7px;
+    overflow-wrap: anywhere;
+}
+
+.notice-date {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.expand-icon {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #f0f3f8;
+    color: var(--navy);
+    display: grid;
+    place-items: center;
+    font-size: 19px;
+    transition: transform .2s;
+}
+
+.notice-card[open] .expand-icon {
+    transform: rotate(180deg);
+}
+
+.notice-content {
+    padding: 0 20px 20px;
+    border-top: 1px solid #edf0f5;
+}
+
+.notice-body {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.8;
+    font-size: 14px;
+    color: #475467;
+    margin: 17px 0;
+}
+
+.original-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: var(--navy);
+    color: white;
+    padding: 10px 15px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 700;
+    transition: .2s;
+}
+
+.original-link:hover {
+    background: var(--navy-dark);
+}
+
+/* STATES */
+
+.state-message {
+    text-align: center;
+    padding: 45px 15px;
+    color: var(--muted);
+    line-height: 1.7;
+}
+
+.state-message strong {
+    display: block;
+    color: var(--navy);
+    font-size: 17px;
+    margin-bottom: 7px;
+}
+
+.retry-button {
+    display: inline-block;
+    width: auto;
+    margin-top: 13px;
+    padding: 10px 20px;
+    background: var(--navy);
+    color: white;
+    border: none;
+    border-radius: 7px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+/* DISCLAIMER */
+
+.project-note {
+    margin-top: 22px;
+    padding: 15px 17px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--red);
+    border-radius: 8px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+/* FOOTER */
+
+footer {
+    background: var(--navy-dark);
+    color: #d4ddeb;
+    padding: 35px 20px 20px;
+}
+
+.footer-inner {
+    max-width: 1050px;
+    margin: auto;
+}
+
+.footer-top {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 25px;
+    padding-bottom: 25px;
+}
+
+.footer-brand {
+    max-width: 400px;
+}
+
+.footer-brand h3 {
+    color: white;
+    margin: 0 0 10px;
+    font-size: 20px;
+}
+
+.footer-brand p {
+    font-size: 13px;
+    line-height: 1.8;
+    color: #b8c7dc;
+}
+
+.footer-home {
+    color: white;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.footer-bottom {
+    border-top: 1px solid rgba(255,255,255,.15);
+    padding-top: 17px;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 11px;
+    color: #aebbd0;
+}
+
+@media(max-width:600px) {
+    .header-inner {
+        padding: 15px;
+    }
+
+    .brand {
+        font-size: 18px;
+    }
+
+    .hero {
+        padding: 42px 17px 55px;
+    }
+
+    main {
+        padding: 0 12px;
+    }
+
+    .notice-panel {
+        padding: 17px 13px;
+    }
+
+    .notice-card summary {
+        padding: 16px 13px;
+    }
+
+    .notice-content {
+        padding: 0 13px 17px;
+    }
+
+    .notice-title {
+        font-size: 14px;
+    }
+
+    .footer-bottom {
+        flex-direction: column;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="header-inner">
+        <a href="index.html" class="brand">NAGARIK <span>ONE</span></a>
+        <a href="index.html" class="home-link" data-en="← Back to Home" data-ne="← गृहपृष्ठमा फर्कनुहोस्">← Back to Home</a>
+    </div>
+</header>
+
+<section class="hero">
+    <div class="hero-inner">
+        <div class="hero-label" data-en="PUBLIC INFORMATION" data-ne="सार्वजनिक सूचना">PUBLIC INFORMATION</div>
+        <h1 data-en="Notices & Announcements" data-ne="सूचना तथा घोषणाहरू">Notices & Announcements</h1>
+        <p data-en="Stay informed with public notices, announcements and important updates from government offices and public institutions."
+           data-ne="सरकारी कार्यालय तथा सार्वजनिक संस्थाहरूबाट प्रकाशित सूचना, घोषणा र महत्त्वपूर्ण जानकारी प्राप्त गर्नुहोस्।">
+            Stay informed with public notices, announcements and important updates from government offices and public institutions.
+        </p>
+    </div>
+</section>
+
+<main>
+    <section class="notice-panel">
+
+        <div class="section-heading">
+            <h2 data-en="Latest Notices" data-ne="नवीनतम सूचनाहरू">Latest Notices</h2>
+            <span class="result-count" id="count">0 notices</span>
+        </div>
+
+        <div class="search-area">
+            <span class="search-icon">⌕</span>
+            <input
+                id="q"
+                type="search"
+                placeholder="Search by title, office or keyword..."
+                aria-label="Search notices"
+                data-en-placeholder="Search by title, office or keyword..."
+                data-ne-placeholder="शीर्षक, कार्यालय वा शब्दद्वारा खोज्नुहोस्..."
+            >
+        </div>
+
+        <div id="list">
+            <div class="state-message">
+                <strong>Loading notices...</strong>
+                Please wait.
+            </div>
+        </div>
+
+    </section>
+
+    <div class="project-note"
+         data-en="NAGARIK ONE is currently a student-developed project and has not yet been officially implemented."
+         data-ne="NAGARIK ONE हाल विद्यार्थीहरूद्वारा विकसित परियोजना हो र अझै आधिकारिक रूपमा कार्यान्वयन भएको छैन।">
+        NAGARIK ONE is currently a student-developed project and has not yet been officially implemented.
+    </div>
+</main>
+
+<footer>
+    <div class="footer-inner">
+        <div class="footer-top">
+            <div class="footer-brand">
+                <h3>NAGARIK ONE</h3>
+                <p data-en="Connecting citizens with public services, information and opportunities through one platform."
+                   data-ne="एकै प्लेटफर्ममार्फत नागरिकहरूलाई सार्वजनिक सेवा, सूचना र अवसरहरूसँग जोड्दै।">
+                    Connecting citizens with public services, information and opportunities through one platform.
+                </p>
+            </div>
+
+            <div>
+                <a href="index.html" class="footer-home"
+                   data-en="← Return to Homepage"
+                   data-ne="← गृहपृष्ठमा फर्कनुहोस्">
+                    ← Return to Homepage
+                </a>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <span>© 2026 NAGARIK ONE</span>
+            <span data-en="Information. Services. Citizens." data-ne="सूचना। सेवा। नागरिक।">Information. Services. Citizens.</span>
+        </div>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+
+<script>
+const list = document.getElementById("list");
+const q = document.getElementById("q");
+const count = document.getElementById("count");
+
+let db;
+let all = [];
+let loading = false;
+let loadError = false;
+
+function isNepali() {
+    return document.documentElement.lang === "ne";
+}
+
+function text(en, ne) {
+    return isNepali() ? ne : en;
+}
+
+function makeElement(tag, className, content, parent) {
+    const element = document.createElement(tag);
+
+    if (className) element.className = className;
+    if (content !== undefined) element.textContent = content;
+    if (parent) parent.appendChild(element);
+
+    return element;
+}
+
+function updateLanguage() {
+    const ne = isNepali();
+
+    document.querySelectorAll("[data-en]").forEach(element => {
+        element.textContent = ne
+            ? element.dataset.ne
+            : element.dataset.en;
+    });
+
+    document.querySelectorAll("[data-en-placeholder]").forEach(element => {
+        element.placeholder = ne
+            ? element.dataset.nePlaceholder
+            : element.dataset.enPlaceholder;
+    });
+
+
+    show();
+}
+
+function showState(title, message, retry = false) {
+    list.textContent = "";
+
+    const box = makeElement("div", "state-message", "", list);
+    makeElement("strong", "", title, box);
+    makeElement("div", "", message, box);
+
+    if (retry) {
+        const button = makeElement(
+            "button",
+            "retry-button",
+            text("Try Again", "फेरि प्रयास गर्नुहोस्"),
+            box
+        );
+
+        button.type = "button";
+        button.addEventListener("click", load);
+    }
+}
+
+function validNoticeLink(link) {
+    try {
+        const url = new URL(link);
+        return url.protocol === "https:" ? url.href : null;
+    } catch {
+        return null;
+    }
+}
+
+function show() {
+    if (loading) {
+        showState(
+            text("Loading notices...", "सूचनाहरू लोड हुँदैछन्..."),
+            text("Please wait.", "कृपया पर्खनुहोस्।")
+        );
+        return;
+    }
+
+    if (loadError) {
+        showState(
+            text("Unable to load notices", "सूचनाहरू लोड गर्न सकिएन"),
+            text("Please check your connection and try again.",
+                 "कृपया आफ्नो इन्टरनेट जडान जाँच गरी फेरि प्रयास गर्नुहोस्।"),
+            true
+        );
+        return;
+    }
+
+    list.textContent = "";
+
+    const keyword = q.value.trim().toLocaleLowerCase();
+
+    const found = all.filter(n => {
+        const searchable = [
+            n.title,
+            n.office,
+            n.body,
+            n.bs,
+            n.date
+        ].map(value => String(value ?? "")).join(" ").toLocaleLowerCase();
+
+        return searchable.includes(keyword);
+    });
+
+    count.textContent = isNepali()
+        ? `${found.length} वटा सूचना`
+        : `${found.length} ${found.length === 1 ? "notice" : "notices"}`;
+
+    if (!found.length) {
+        showState(
+            text("No notices found", "कुनै सूचना फेला परेन"),
+            text(
+                all.length
+                    ? "Try searching with another keyword."
+                    : "There are currently no published notices.",
+                all.length
+                    ? "अर्को शब्द प्रयोग गरेर खोज्नुहोस्।"
+                    : "हाल कुनै सूचना प्रकाशित गरिएको छैन।"
+            )
+        );
+        return;
+    }
+
+    found.forEach((n, index) => {
+        const card = makeElement("details", "notice-card", "", list);
+
+        const summary = makeElement("summary", "", "", card);
+        const info = makeElement("div", "notice-info", "", summary);
+
+        if (n.office) {
+            makeElement("span", "office-label", n.office, info);
+        }
+
+        makeElement(
+            "div",
+            "notice-title",
+            `${index + 1}. ${n.title || text("Untitled notice", "शीर्षक नभएको सूचना")}`,
+            info
+        );
+
+        const date = n.bs || n.date;
+
+        if (date) {
+            makeElement(
+                "div",
+                "notice-date",
+                `${text("Published:", "प्रकाशित मिति:")} ${date}`,
+                info
+            );
+        }
+
+        makeElement("span", "expand-icon", "⌄", summary);
+
+        const content = makeElement("div", "notice-content", "", card);
+
+        makeElement(
+            "p",
+            "notice-body",
+            n.body || text("No additional details provided.", "थप विवरण उपलब्ध छैन।"),
+            content
+        );
+
+        const link = validNoticeLink(n.link);
+
+        if (link) {
+            const anchor = makeElement(
+                "a",
+                "original-link",
+                text("Open Original Notice ↗", "मूल सूचना खोल्नुहोस् ↗"),
+                content
+            );
+
+            anchor.href = link;
+            anchor.target = "_blank";
+            anchor.rel = "noopener noreferrer";
+        }
+    });
+}
+
+async function load() {
+    if (!db) {
+        loadError = true;
+        loading = false;
+        show();
+        return;
+    }
+
+    loading = true;
+    loadError = false;
+    show();
+
+    try {
+        const { data, error } = await db
+            .from("notices")
+            .select()
+            .order("date", {
+                ascending: false,
+                nullsFirst: false
+            })
+            .order("id", {
+                ascending: false
+            });
+
+        if (error) throw error;
+
+        all = Array.isArray(data) ? data : [];
+        loadError = false;
+
+    } catch (error) {
+        console.error("Notice loading error:", error);
+        loadError = true;
+
+    } finally {
+        loading = false;
+        show();
+    }
+}
+
+q.addEventListener("input", show);
+
+try {
+    if (
+        typeof supabase === "undefined" ||
+        typeof SUPABASE_URL === "undefined" ||
+        typeof SUPABASE_KEY === "undefined"
+    ) {
+        throw new Error("Supabase configuration is missing.");
+    }
+
+    db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    load();
+
+    db.channel("notices-live")
+        .on(
+            "postgres_changes",
+            {
+                event: "*",
+                schema: "public",
+                table: "notices"
+            },
+            () => load()
+        )
+        .subscribe();
+
+} catch (error) {
+    console.error("Notice service setup error:", error);
+    loadError = true;
+    show();
+}
+
+/* Detect language changes made through prefs.js */
+const languageObserver = new MutationObserver(() => {
+    updateLanguage();
+});
+
+languageObserver.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["lang"]
+});
+
+updateLanguage();
+</script>
+
+</body>
+</html>

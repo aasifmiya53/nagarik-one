@@ -1,0 +1,637 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Opportunity Admin | Nagarik One</title>
+
+<script src="prefs.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="auth-guard.js" data-role="opportunity"></script>
+
+<style>
+*{box-sizing:border-box}
+:root{
+ --navy:#102448;
+ --blue:#2457a7;
+ --teal:#0d9488;
+ --bg:#f4f7fb;
+ --text:#26364d;
+ --muted:#718096;
+ --border:#e5eaf1;
+ --red:#dc4444;
+}
+body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--text)}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.layout{display:flex;min-height:100vh}
+
+/* Sidebar */
+.sidebar{
+ width:245px;background:var(--navy);color:white;
+ padding:25px 16px;position:fixed;top:0;bottom:0;left:0;
+ display:flex;flex-direction:column;z-index:10;
+}
+.brand{font-size:21px;font-weight:800;padding:8px 12px}
+.brand span{color:#4fd1c5}
+.subbrand{font-size:11px;color:#aab9d1;padding:0 12px;margin-top:5px;letter-spacing:1px}
+.nav-title{font-size:10px;color:#91a3bf;margin:35px 12px 12px;letter-spacing:1.5px}
+.nav a{
+ display:block;padding:13px 14px;margin:5px 0;border-radius:9px;
+ color:#cbd6e7;text-decoration:none;font-size:14px;
+}
+.nav a.active,.nav a:hover{background:#203b67;color:white}
+.side-bottom{margin-top:auto;border-top:1px solid #34486b;padding:18px 12px 5px}
+.admin-name{font-size:14px;font-weight:bold}
+.admin-role{font-size:12px;color:#aab9d1;margin-top:5px}
+
+/* Main */
+.main{margin-left:245px;width:calc(100% - 245px);padding:28px 34px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;gap:15px}
+.topbar h1{font-size:25px;margin:0;color:var(--navy)}
+.topbar p{margin:7px 0 0;color:var(--muted);font-size:13px}
+.admin-label{background:#e5f5f3;color:#087e73;padding:9px 13px;border-radius:8px;font-size:12px;font-weight:bold}
+
+.section-title{font-size:17px;color:var(--navy);margin:27px 0 14px}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.stat{
+ background:white;border:1px solid var(--border);border-radius:12px;
+ padding:19px;box-shadow:0 2px 8px #172b4d08;
+}
+.stat-label{font-size:12px;color:var(--muted)}
+.stat-number{font-size:28px;font-weight:800;color:var(--navy);margin-top:10px}
+.stat-note{font-size:11px;color:var(--muted);margin-top:5px}
+
+/* Panels */
+.panel{
+ background:white;border:1px solid var(--border);border-radius:12px;
+ padding:22px;margin-top:16px;
+}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+.panel h2{font-size:17px;color:var(--navy);margin:0}
+.muted{font-size:12px;color:var(--muted)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{margin-bottom:10px}
+.field label{display:block;font-size:12px;font-weight:bold;color:#42516a;margin-bottom:6px}
+.field input,.field select,.field textarea{
+ width:100%;padding:11px;border:1px solid #d6deea;border-radius:8px;
+ outline:none;background:white;color:var(--text);
+}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue)}
+.field textarea{min-height:90px;resize:vertical}
+.full{grid-column:1/-1}
+.primary{
+ border:0;background:var(--blue);color:white;padding:12px 20px;
+ border-radius:8px;font-weight:bold;
+}
+.primary:hover{background:#194887}
+.primary:disabled{opacity:.6;cursor:wait}
+
+/* Search */
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.toolbar input,.toolbar select{
+ padding:11px;border:1px solid #d6deea;border-radius:8px;background:white;
+}
+.toolbar input{flex:1;min-width:190px}
+.toolbar select{min-width:150px}
+
+/* Listing cards */
+.listing{
+ border:1px solid var(--border);border-radius:11px;
+ padding:17px;margin-bottom:13px;background:#fff;
+}
+.listing-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.listing h3{font-size:16px;color:var(--navy);margin:0 0 8px}
+.category{font-size:11px;color:#2457a7;background:#edf3ff;padding:5px 9px;border-radius:20px;display:inline-block}
+.status{font-size:11px;font-weight:bold;padding:6px 10px;border-radius:20px;text-transform:capitalize}
+.open{background:#e5f6ed;color:#16804a}
+.upcoming{background:#fff4db;color:#9a6500}
+.closed{background:#fce9e9;color:#bd3333}
+.listing-description{font-size:13px;line-height:1.6;color:#536176;margin:12px 0}
+.meta{display:flex;flex-wrap:wrap;gap:15px;color:#68778d;font-size:12px;margin-top:12px}
+.listing img{max-width:100%;max-height:210px;object-fit:cover;border-radius:8px;margin-top:12px}
+.card-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:15px}
+.card-actions select{padding:9px;border:1px solid #d6deea;border-radius:7px}
+.danger{background:#fff0f0;color:#c53636;border:1px solid #f1caca;padding:9px 13px;border-radius:7px}
+.small-btn{background:#edf3ff;color:#2457a7;border:0;padding:9px 13px;border-radius:7px}
+
+/* Applications */
+.application{border:1px solid var(--border);padding:17px;border-radius:10px;margin-bottom:12px}
+.application h3{font-size:15px;color:var(--navy);margin:0 0 10px}
+.app-details{display:grid;grid-template-columns:90px 1fr;gap:9px;font-size:13px;line-height:1.5}
+.app-details b{color:#58677d}
+.app-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:15px}
+.app-actions select{padding:9px;border:1px solid #d6deea;border-radius:7px}
+.empty{padding:30px;text-align:center;color:var(--muted);font-size:13px}
+.message{font-size:12px;color:var(--muted);margin-top:10px}
+[hidden]{display:none!important}
+
+@media(max-width:1050px){
+ .stats{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:760px){
+ .sidebar{width:65px;padding:20px 7px}
+ .brand{font-size:0;padding:8px;text-align:center}
+ .brand:after{content:"N";font-size:22px}
+ .subbrand,.nav-title,.nav a span,.side-bottom{display:none}
+ .nav a{text-align:center;font-size:0;padding:14px 5px}
+ .nav a:after{font-size:17px}
+ .nav a[data-icon="dashboard"]:after{content:"▦"}
+ .nav a[data-icon="list"]:after{content:"▤"}
+ .nav a[data-icon="apps"]:after{content:"♙"}
+ .main{margin-left:65px;width:calc(100% - 65px);padding:20px 13px}
+ .stats{grid-template-columns:repeat(2,1fr);gap:9px}
+ .stat{padding:14px}
+ .stat-number{font-size:23px}
+ .form-grid{grid-template-columns:1fr}
+ .full{grid-column:auto}
+ .topbar h1{font-size:20px}
+ .admin-label{font-size:10px}
+ .panel{padding:15px}
+ .app-details{grid-template-columns:75px 1fr}
+}
+</style>
+</head>
+
+<body>
+<div class="layout">
+
+<aside class="sidebar">
+ <div class="brand">NAGARIK <span>ONE</span></div>
+ <div class="subbrand">OPPORTUNITY ADMINISTRATION</div>
+
+ <div class="nav-title">MANAGEMENT</div>
+ <nav class="nav">
+  <a href="#dashboard" class="active" data-icon="dashboard"><span>Dashboard</span></a>
+  <a href="#listings" data-icon="list"><span>Opportunity Listings</span></a>
+  <a href="#applications" data-icon="apps"><span>Applications</span></a>
+ </nav>
+
+ <div class="side-bottom">
+  <div class="admin-name">Opportunity Admin</div>
+  <div class="admin-role">Nagarik One Administrator</div>
+ </div>
+</aside>
+
+<main class="main">
+
+<header class="topbar">
+ <div>
+  <h1>Opportunity Dashboard</h1>
+  <p>Manage scholarships, education, volunteering and campus events.</p>
+ </div>
+ <div class="admin-label">OPPORTUNITY ADMIN</div>
+</header>
+
+<section id="dashboard">
+ <div class="stats">
+  <div class="stat"><div class="stat-label">Total Listings</div><div class="stat-number" id="total">0</div><div class="stat-note">All published opportunities</div></div>
+  <div class="stat"><div class="stat-label">Open</div><div class="stat-number" id="open">0</div><div class="stat-note">Accepting applications</div></div>
+  <div class="stat"><div class="stat-label">Upcoming</div><div class="stat-number" id="upcoming">0</div><div class="stat-note">Coming soon</div></div>
+  <div class="stat"><div class="stat-label">Closed</div><div class="stat-number" id="closed">0</div><div class="stat-note">No longer available</div></div>
+  <div class="stat"><div class="stat-label">Applications</div><div class="stat-number" id="totalApps">0</div><div class="stat-note">Applications received</div></div>
+ </div>
+</section>
+
+<section class="panel" id="add">
+ <div class="panel-head">
+  <h2>＋ Publish New Opportunity</h2>
+  <span class="muted">Create a listing</span>
+ </div>
+
+ <form id="f">
+  <div class="form-grid">
+   <div class="field">
+    <label>Opportunity Category</label>
+    <select name="category" required>
+     <option value="scholarship">Scholarship</option>
+     <option value="education">Education and exams</option>
+     <option value="traffic">Volunteering: traffic</option>
+     <option value="green">Volunteering: environment</option>
+     <option value="campus">Campus event</option>
+    </select>
+   </div>
+
+   <div class="field">
+    <label>Opportunity Status</label>
+    <select name="status">
+     <option value="open">Open for applications</option>
+     <option value="upcoming">Upcoming</option>
+     <option value="closed">Closed</option>
+    </select>
+   </div>
+
+   <div class="field full">
+    <label>Title in English</label>
+    <input name="title" placeholder="Enter opportunity title" required>
+   </div>
+
+   <div class="field full">
+    <label>Description in English</label>
+    <textarea name="description" placeholder="Write complete details..." required></textarea>
+   </div>
+
+   <div class="field full">
+    <label>Title in Nepali (Optional)</label>
+    <input name="title_np" placeholder="नेपालीमा शीर्षक">
+   </div>
+
+   <div class="field full">
+    <label>Description in Nepali (Optional)</label>
+    <textarea name="description_np" placeholder="नेपालीमा विवरण"></textarea>
+   </div>
+
+   <div class="field">
+    <label>Application Deadline</label>
+    <input name="deadline" type="date">
+   </div>
+
+   <div class="field">
+    <label>Location</label>
+    <input name="location" placeholder="e.g. Kathmandu">
+   </div>
+
+   <div class="field full">
+    <label>Opportunity Picture (Optional)</label>
+    <input id="pic" type="file" accept="image/*">
+   </div>
+  </div>
+
+  <button class="primary" type="submit" id="publishBtn">Publish Opportunity</button>
+  <div class="message" id="publishMessage"></div>
+ </form>
+</section>
+
+<section id="listings">
+ <div class="section-title">Opportunity Listings</div>
+ <div class="panel">
+  <div class="toolbar">
+   <input id="searchListings" placeholder="Search title, location or category...">
+   <select id="filterStatus">
+    <option value="all">All statuses</option>
+    <option value="open">Open</option>
+    <option value="upcoming">Upcoming</option>
+    <option value="closed">Closed</option>
+   </select>
+   <select id="filterCategory">
+    <option value="all">All categories</option>
+    <option value="scholarship">Scholarship</option>
+    <option value="education">Education</option>
+    <option value="traffic">Traffic volunteering</option>
+    <option value="green">Environment volunteering</option>
+    <option value="campus">Campus event</option>
+   </select>
+  </div>
+  <div id="list"><div class="empty">Loading listings...</div></div>
+ </div>
+</section>
+
+<section id="applications">
+ <div class="section-title">Applications Management</div>
+ <div class="panel">
+  <div class="toolbar">
+   <input id="searchApps" placeholder="Search applicant name, email or phone...">
+   <select id="filterResult">
+    <option value="all">All applications</option>
+    <option value="pending">Pending</option>
+    <option value="selected">Approved</option>
+    <option value="not_selected">Rejected</option>
+   </select>
+  </div>
+  <div id="apps"><div class="empty">Loading applications...</div></div>
+ </div>
+</section>
+
+</main>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let opportunities=[];
+let applications=[];
+
+function el(tag,text,parent){
+ const e=document.createElement(tag);
+ if(text!==undefined && text!==null)e.textContent=text;
+ if(parent)parent.append(e);
+ return e;
+}
+
+function check(r){
+ if(r.error){alert(r.error.message);return false}
+ return true;
+}
+
+function categoryName(c){
+ return ({
+  scholarship:"Scholarship",
+  education:"Education and exams",
+  traffic:"Traffic volunteering",
+  green:"Environment volunteering",
+  campus:"Campus event"
+ })[c]||c||"Opportunity";
+}
+
+function statusName(s){
+ return ({
+  open:"Open",
+  upcoming:"Upcoming",
+  closed:"Closed",
+  pending:"Pending",
+  selected:"Approved",
+  not_selected:"Rejected"
+ })[s]||s||"Unknown";
+}
+
+function dateText(d){
+ if(!d)return "Not specified";
+ const date=new Date(d+"T00:00:00");
+ if(Number.isNaN(date.getTime()))return d;
+ return date.toLocaleDateString();
+}
+
+function updateStats(){
+ $("total").textContent=opportunities.length;
+ $("open").textContent=opportunities.filter(x=>x.status==="open"&&!x.permanent).length;
+ $("upcoming").textContent=opportunities.filter(x=>x.status==="upcoming"&&!x.permanent).length;
+ $("closed").textContent=opportunities.filter(x=>x.status==="closed"&&!x.permanent).length;
+ $("totalApps").textContent=applications.length;
+}
+
+function renderListings(){
+ const box=$("list");
+ box.textContent="";
+
+ const q=$("searchListings").value.toLowerCase();
+ const status=$("filterStatus").value;
+ const category=$("filterCategory").value;
+
+ const filtered=opportunities.filter(n=>{
+  const text=[n.title,n.description,n.location,n.category].filter(Boolean).join(" ").toLowerCase();
+  return text.includes(q)&&
+   (status==="all"||n.status===status)&&
+   (category==="all"||n.category===category);
+ });
+
+ if(!filtered.length){
+  el("div","No matching opportunities found.",box).className="empty";
+  return;
+ }
+
+ filtered.forEach(n=>{
+  const a=el("article",undefined,box);
+  a.className="listing";
+
+  const top=el("div",undefined,a);
+  top.className="listing-top";
+
+  const left=el("div",undefined,top);
+  el("h3",n.title,left);
+  el("span",categoryName(n.category),left).className="category";
+
+  const badge=el("span",n.permanent?"Permanent":statusName(n.status),top);
+  badge.className="status "+(n.permanent?"open":n.status||"");
+
+  if(n.description)el("p",n.description,a).className="listing-description";
+
+  if(n.description_np)el("p",n.description_np,a).className="listing-description";
+
+  if(n.title_np)el("div","नेपाली शीर्षक: "+n.title_np,a).className="muted";
+
+  const meta=el("div",undefined,a);
+  meta.className="meta";
+  el("span","⌖ "+(n.location||"Location not specified"),meta);
+  el("span","Deadline: "+dateText(n.deadline),meta);
+
+  if(n.image){
+   const img=el("img",undefined,a);
+   img.src=n.image;
+   img.alt=n.title||"Opportunity image";
+   img.loading="lazy";
+  }
+
+  if(n.permanent){
+   el("small","Permanent listing: always open.",a).className="muted";
+   return;
+  }
+
+  const actions=el("div",undefined,a);
+  actions.className="card-actions";
+
+  const select=el("select",undefined,actions);
+  ["open","upcoming","closed"].forEach(v=>{
+   select.add(new Option(statusName(v),v,false,v===n.status));
+  });
+
+  select.onchange=async()=>{
+   select.disabled=true;
+   const r=await db.from("opportunities")
+    .update({status:select.value}).eq("id",n.id);
+   if(check(r)){
+    n.status=select.value;
+    updateStats();
+    renderListings();
+   }else select.disabled=false;
+  };
+
+  const del=el("button","Delete Listing",actions);
+  del.className="danger";
+  del.type="button";
+
+  del.onclick=async()=>{
+   if(!await siteConfirm("Delete this listing and its applications?"))return;
+   del.disabled=true;
+   const r=await db.from("opportunities").delete().eq("id",n.id);
+   if(check(r))await load();
+   else del.disabled=false;
+  };
+ });
+}
+
+function renderApplications(){
+ const box=$("apps");
+ box.textContent="";
+
+ const q=$("searchApps").value.toLowerCase();
+ const result=$("filterResult").value;
+
+ const filtered=applications.filter(x=>{
+  const text=[x.full_name,x.email,x.phone,x.message].filter(Boolean).join(" ").toLowerCase();
+  return text.includes(q)&&(result==="all"||x.result===result);
+ });
+
+ if(!filtered.length){
+  el("div","No matching applications found.",box).className="empty";
+  return;
+ }
+
+ filtered.forEach(x=>{
+  const d=el("article",undefined,box);
+  d.className="application";
+
+  const opp=opportunities.find(n=>n.id===x.opp_id);
+  el("h3",opp?opp.title:"Opportunity listing unavailable",d);
+
+  const badge=el("span",statusName(x.result),d);
+  badge.className="status "+(x.result==="selected"?"open":x.result==="not_selected"?"closed":"upcoming");
+
+  const details=el("div",undefined,d);
+  details.className="app-details";
+
+  [
+   ["Name",x.full_name],
+   ["Phone",x.phone],
+   ["Email",x.email],
+   ["Message",x.message]
+  ].forEach(([k,v])=>{
+   if(!v)return;
+   el("b",k,details);
+   el("span",v,details);
+  });
+
+  const actions=el("div",undefined,d);
+  actions.className="app-actions";
+
+  const select=el("select",undefined,actions);
+  [
+   ["pending","Pending"],
+   ["selected","Approved"],
+   ["not_selected","Rejected"]
+  ].forEach(([v,label])=>{
+   select.add(new Option(label,v,false,v===x.result));
+  });
+
+  const save=el("button","Save Status",actions);
+  save.className="small-btn";
+  save.type="button";
+
+  save.onclick=async()=>{
+   save.disabled=true;
+   const r=await db.from("applications")
+    .update({result:select.value}).eq("id",x.id);
+
+   if(check(r)){
+    x.result=select.value;
+    renderApplications();
+    updateStats();
+    alert("Application status saved.");
+   }else save.disabled=false;
+  };
+
+  const del=el("button","Delete",actions);
+  del.className="danger";
+  del.type="button";
+
+  del.onclick=async()=>{
+   if(!await siteConfirm("Delete this application? It will also be removed from the citizen's history."))return;
+
+   del.disabled=true;
+   const r=await db.from("applications").delete().eq("id",x.id).select();
+
+   if(check(r)){
+    if(!r.data||!r.data.length){
+     del.disabled=false;
+     alert("Not deleted. Run opportunity-delete.sql in Supabase first.");
+     return;
+    }
+    applications=applications.filter(a=>a.id!==x.id);
+    renderApplications();
+    updateStats();
+   }else del.disabled=false;
+  };
+ });
+}
+
+async function load(){
+ $("list").textContent="Loading listings...";
+ $("apps").textContent="Loading applications...";
+
+ const [o,p]=await Promise.all([
+  db.from("opportunities").select().order("id",{ascending:false}),
+  db.from("applications").select().order("id",{ascending:false})
+ ]);
+
+ if(!check(o)||!check(p)){
+  $("list").textContent="Could not load dashboard data.";
+  $("apps").textContent="Please check the database connection.";
+  return;
+ }
+
+ opportunities=o.data||[];
+ applications=p.data||[];
+
+ updateStats();
+ renderListings();
+ renderApplications();
+}
+
+/* Publish opportunity */
+$("f").onsubmit=async e=>{
+ e.preventDefault();
+
+ const f=e.target;
+ const btn=$("publishBtn");
+ const message=$("publishMessage");
+
+ btn.disabled=true;
+ message.textContent="Publishing...";
+
+ const row=Object.fromEntries(new FormData(f));
+ row.deadline=row.deadline||null;
+
+ const file=$("pic").files[0];
+
+ if(file){
+  const extension=file.name.split(".").pop()||"jpg";
+  const name=Date.now()+"."+extension;
+
+  const up=await db.storage.from("opportunity").upload(name,file);
+
+  if(!check(up)){
+   btn.disabled=false;
+   message.textContent="Image upload failed.";
+   return;
+  }
+
+  row.image=db.storage.from("opportunity").getPublicUrl(name).data.publicUrl;
+ }
+
+ const r=await db.from("opportunities").insert(row);
+
+ if(check(r)){
+  f.reset();
+  message.textContent="Opportunity published successfully.";
+  await load();
+ }else{
+  message.textContent="Unable to publish opportunity.";
+ }
+
+ btn.disabled=false;
+};
+
+/* Search and filters */
+["searchListings","filterStatus","filterCategory"].forEach(id=>{
+ $(id).addEventListener("input",renderListings);
+});
+
+["searchApps","filterResult"].forEach(id=>{
+ $(id).addEventListener("input",renderApplications);
+});
+
+/* Sidebar navigation */
+document.querySelectorAll(".nav a").forEach(a=>{
+ a.addEventListener("click",()=>{
+  document.querySelectorAll(".nav a").forEach(x=>x.classList.remove("active"));
+  a.classList.add("active");
+ });
+});
+
+load();
+</script>
+</body>
+</html>

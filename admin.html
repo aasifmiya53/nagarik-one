@@ -1,0 +1,147 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin login</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;background:#f3f6fc;color:#14213d}
+header{background:#DC143C;color:#fff;border-bottom:8px solid #003893;padding:16px}
+header a{color:#fff}
+h1{margin:8px 0 0;font-size:1.7rem}
+main{max-width:760px;margin:auto;padding:16px}
+input,textarea,button{font:inherit;width:100%;padding:12px;border-radius:10px;border:2px solid #003893;margin:6px 0}
+button{background:#003893;color:#fff;font-weight:700}
+article,details{background:#fff;border:1px solid #cfd8ea;border-radius:12px;padding:14px;margin:10px 0}
+summary{font-weight:700}
+small{display:block;color:#4a5670;font-weight:400}
+p{line-height:1.5;overflow-wrap:anywhere}
+[hidden]{display:none}
+</style>
+<script src="prefs.js"></script>
+</head>
+<body>
+
+<header>
+<a href="notices.html">‹ View notice page</a>
+<h1>Official notice dashboard</h1>
+</header>
+
+<main>
+<form id="login">
+<input id="email" type="email" placeholder="Admin email" required autocomplete="username">
+<input id="pass" type="password" placeholder="Password" required autocomplete="current-password">
+<button>Log in</button>
+</form>
+
+<div id="panel" hidden>
+<p><a href="admin-dashboard.html">Public Voice dashboard ›</a> · <a href="index.html">Home</a></p>
+<form id="f">
+<input id="office" placeholder="Office name" required>
+<input id="title" placeholder="Notice title" required>
+<textarea id="body" rows="5" placeholder="Notice text" required></textarea>
+<input id="link" type="url" placeholder="Link to original notice (https://)">
+<button id="pub">Publish notice</button>
+</form>
+
+<h2>Published notices</h2>
+<div id="list"></div>
+<button id="out">Log out</button>
+</div>
+
+<p id="msg" role="status"></p>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+
+<script>
+const $=id=>document.getElementById(id),say=t=>$('msg').textContent=t;let db;
+
+async function refresh(){
+  const {data:{session}}=await db.auth.getSession();
+  $('login').hidden=!!session;
+  $('panel').hidden=!session;
+  if(!session)return;
+
+  const {data,error}=await db.from('notices').select().order('id',{ascending:false});
+  if(error)return say(error.message);
+
+  $('list').textContent='';
+  data.forEach(n=>{
+    const a=document.createElement('article'),b=document.createElement('button');
+    a.textContent=n.title;
+    b.textContent='Delete';
+    b.onclick=async()=>{
+      if(b.textContent==='Delete'){
+        b.textContent='Tap again to confirm';
+        return;
+      }
+      const r=await db.from('notices').delete().eq('id',n.id).select();
+      if(r.error||!r.data.length)
+        return say(r.error?r.error.message:'This account is not allowed to delete.');
+      say('Deleted.');
+      refresh();
+    };
+    a.append(b);
+    $('list').append(a);
+  });
+}
+
+try{
+  db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  refresh();
+}catch(e){
+  say('Fill in config.js first.');
+}
+
+$('login').onsubmit=async e=>{
+  e.preventDefault();
+  say('Logging in…');
+
+  const {error}=await db.auth.signInWithPassword({
+    email:$('email').value.trim(),
+    password:$('pass').value
+  });
+
+  if(error)return say(error.message);
+
+  $('pass').value='';
+  say('');
+  refresh();
+};
+
+$('f').onsubmit=async e=>{
+  e.preventDefault();
+  $('pub').disabled=true;
+
+  const n={
+    date:new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kathmandu'})
+  };
+
+  ['office','title','body','link'].forEach(k=>n[k]=$(k).value.trim());
+
+  const {error}=await db.from('notices').insert(n);
+
+  $('pub').disabled=false;
+
+  if(error)return say(error.message);
+
+  $('f').reset();
+  say('Published.');
+  refresh();
+};
+  
+$('out').onclick=async()=>{
+  await db.auth.signOut();
+  say('Logged out.');
+  refresh();
+};
+</script>
+
+<script src="roles.js"></script>
+</body>
+</html>

@@ -1,0 +1,1338 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Health Admin | Nagarik One</title>
+
+<script src="prefs.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="auth-guard.js" data-role="health"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+:root {
+    --navy: #102b50;
+    --navy-dark: #091d38;
+    --teal: #159b9b;
+    --bg: #f3f6fa;
+    --white: #ffffff;
+    --text: #26364b;
+    --muted: #7c899b;
+    --border: #e4eaf1;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+}
+
+[hidden] {
+    display: none !important;
+}
+
+/* SIDEBAR */
+
+.sidebar {
+    width: 250px;
+    height: 100vh;
+    position: fixed;
+    left: 0;
+    top: 0;
+    background: var(--navy-dark);
+    color: white;
+    padding: 25px 17px;
+    display: flex;
+    flex-direction: column;
+    z-index: 10;
+    overflow-y: auto;
+}
+
+.brand {
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    padding: 5px 10px;
+}
+
+.brand span {
+    color: #36c5bd;
+}
+
+.brand small {
+    display: block;
+    font-size: 10px;
+    color: #9aacc2;
+    letter-spacing: 2px;
+    margin-top: 7px;
+}
+
+.sidebar-heading {
+    color: #8095ae;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 1.5px;
+    margin: 40px 10px 12px;
+}
+
+.nav-link {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 13px 12px;
+    margin: 3px 0;
+    border-radius: 9px;
+    color: #c2cede;
+    text-decoration: none;
+    font-size: 14px;
+    transition: .2s;
+}
+
+.nav-link:hover,
+.nav-link.active {
+    background: #1b4265;
+    color: white;
+}
+
+.nav-link.active {
+    border-left: 3px solid #36c5bd;
+}
+
+.nav-icon {
+    width: 22px;
+    text-align: center;
+    font-size: 17px;
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+    padding: 15px 10px;
+    border-top: 1px solid #29415e;
+    color: #9fb0c4;
+    font-size: 12px;
+}
+
+.status-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #32c48d;
+    margin-right: 7px;
+}
+
+/* MAIN CONTENT */
+
+.main-area {
+    margin-left: 250px;
+    min-height: 100vh;
+}
+
+.topbar {
+    height: 75px;
+    background: white;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 35px;
+}
+
+.topbar h2 {
+    margin: 0;
+    font-size: 19px;
+    color: var(--navy);
+}
+
+.admin-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.admin-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #dff5f2;
+    color: #087f80;
+    display: grid;
+    place-items: center;
+    font-weight: bold;
+}
+
+.content {
+    max-width: 1400px;
+    margin: auto;
+    padding: 30px 35px;
+}
+
+.welcome {
+    margin-bottom: 27px;
+}
+
+.welcome h1 {
+    color: var(--navy);
+    font-size: 25px;
+    margin: 0 0 8px;
+}
+
+.welcome p {
+    color: var(--muted);
+    margin: 0;
+    font-size: 14px;
+}
+
+/* STATISTICS */
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 35px;
+}
+
+.stat-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 20px;
+    box-shadow: 0 3px 12px rgba(20, 45, 75, .03);
+}
+
+.stat-icon {
+    width: 39px;
+    height: 39px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    background: #e6f5f4;
+    color: #078c8c;
+    font-size: 19px;
+    margin-bottom: 15px;
+}
+
+.stat-card h3 {
+    color: var(--navy);
+    font-size: 25px;
+    margin: 0 0 6px;
+}
+
+.stat-card p {
+    color: var(--muted);
+    font-size: 12px;
+    margin: 0;
+}
+
+/* SECTIONS */
+
+.section {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 24px;
+    margin-bottom: 25px;
+    scroll-margin-top: 20px;
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.section-header h2 {
+    color: var(--navy);
+    font-size: 18px;
+    margin: 0;
+}
+
+.section-header p {
+    color: var(--muted);
+    font-size: 12px;
+    margin: 6px 0 0;
+}
+
+/* FORMS */
+
+form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+form h3,
+form p,
+form .blood-grid,
+form .full-width {
+    grid-column: 1 / -1;
+}
+
+form h3 {
+    color: var(--navy);
+    margin: 0 0 5px;
+    font-size: 16px;
+}
+
+label {
+    display: block;
+    color: #526277;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+input,
+select {
+    width: 100%;
+    padding: 12px;
+    margin-top: 7px;
+    border: 1px solid #dce3ec;
+    border-radius: 8px;
+    background: #fff;
+    font: inherit;
+    font-size: 13px;
+    outline: none;
+}
+
+input:focus,
+select:focus {
+    border-color: var(--teal);
+    box-shadow: 0 0 0 3px rgba(21,155,155,.1);
+}
+
+form button {
+    width: 100%;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 17px;
+    background: var(--navy);
+    color: white;
+    cursor: pointer;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:hover {
+    opacity: .9;
+}
+
+button.del {
+    background: #c63e50;
+}
+
+button[type="reset"] {
+    background: #e9eef5;
+    color: var(--navy);
+}
+
+/* BLOOD GROUPS */
+
+#blood {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+}
+
+#blood label {
+    background: #f7f9fc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+}
+
+#blood input {
+    margin-top: 8px;
+}
+
+/* DATABASE RECORDS */
+
+#hl,
+#vl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+    margin-top: 20px;
+}
+
+#hl article,
+#vl article {
+    background: #f9fbfd;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 18px;
+    margin: 0;
+    min-width: 0;
+}
+
+article h3 {
+    color: var(--navy);
+    margin: 0 0 9px;
+    font-size: 16px;
+}
+
+article p {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+article button {
+    margin: 7px 7px 0 0;
+    border: none;
+    border-radius: 7px;
+    padding: 9px 15px;
+    background: var(--navy);
+    color: white;
+    font-size: 12px;
+}
+
+/* HOSPITAL CARD DETAILS */
+
+.hospital-location {
+    color: var(--muted);
+    font-size: 13px;
+    margin: 5px 0 15px;
+}
+
+.hospital-details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 15px 0;
+}
+
+.hospital-detail {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 11px;
+    min-width: 0;
+}
+
+.hospital-detail small {
+    display: block;
+    color: var(--muted);
+    font-size: 11px;
+    margin-bottom: 5px;
+}
+
+.hospital-detail strong {
+    color: var(--navy);
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.blood-stock {
+    margin-top: 16px;
+    padding-top: 13px;
+    border-top: 1px solid var(--border);
+}
+
+.blood-stock h4 {
+    color: var(--navy);
+    font-size: 13px;
+    margin: 0 0 10px;
+}
+
+.blood-stock-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.blood-chip {
+    background: #e9f4f7;
+    color: #174b65;
+    border-radius: 6px;
+    padding: 7px 9px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+/* HISTORY AND REPORTS */
+
+.row {
+    display: grid;
+    grid-template-columns: 130px 1fr;
+    gap: 12px;
+    padding: 14px 5px;
+    border-bottom: 1px solid var(--border);
+    overflow-wrap: anywhere;
+    font-size: 13px;
+}
+
+.row b {
+    color: var(--navy);
+}
+
+#log {
+    margin-top: 15px;
+}
+
+#report .row:first-child {
+    border-top: 1px solid var(--border);
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1150px) {
+    .stats-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (max-width: 800px) {
+    .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+        padding: 13px;
+    }
+
+    .sidebar-heading,
+    .sidebar-bottom {
+        display: none;
+    }
+
+    .sidebar nav {
+        display: flex;
+        overflow-x: auto;
+        gap: 5px;
+        margin-top: 12px;
+    }
+
+    .nav-link {
+        white-space: nowrap;
+        padding: 10px;
+        font-size: 12px;
+    }
+
+    .main-area {
+        margin-left: 0;
+    }
+
+    .topbar {
+        padding: 0 18px;
+    }
+
+    .content {
+        padding: 22px 16px;
+    }
+}
+
+@media (max-width: 550px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    #hl,
+    #vl {
+        grid-template-columns: 1fr;
+    }
+
+    form {
+        grid-template-columns: 1fr;
+    }
+
+    form h3,
+    form p,
+    form .blood-grid,
+    form .full-width {
+        grid-column: 1;
+    }
+
+    #blood {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .section {
+        padding: 17px;
+    }
+
+    .row {
+        grid-template-columns: 100px 1fr;
+    }
+
+    .admin-info span {
+        display: none;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+
+<aside class="sidebar">
+
+    <div class="brand">
+        NAGARIK<span> ONE</span>
+        <small>HEALTH ADMINISTRATION</small>
+    </div>
+
+    <div class="sidebar-heading">HEALTH MANAGEMENT</div>
+
+    <nav>
+        <a href="#overview" class="nav-link active">
+            <span class="nav-icon">▦</span> Dashboard
+        </a>
+
+        <a href="#hospitals" class="nav-link">
+            <span class="nav-icon">✚</span> Hospitals
+        </a>
+
+        <a href="#vaccinations" class="nav-link">
+            <span class="nav-icon">⚕</span> Vaccinations
+        </a>
+
+        <a href="#history" class="nav-link">
+            <span class="nav-icon">◷</span> Activity History
+        </a>
+    </nav>
+
+    <div class="sidebar-bottom">
+        <span class="status-dot"></span>
+        Health workspace active
+    </div>
+
+</aside>
+
+<!-- MAIN AREA -->
+
+<div class="main-area">
+
+    <header class="topbar">
+        <h2>Health Dashboard</h2>
+
+        <div class="admin-info">
+            <div class="admin-avatar">HA</div>
+            <span>Health Administrator</span>
+        </div>
+    </header>
+
+    <main class="content">
+
+        <!-- WELCOME -->
+
+        <section class="welcome" id="overview">
+            <h1>Health Administration</h1>
+            <p>Manage hospitals, healthcare resources and vaccination schedules.</p>
+        </section>
+
+        <!-- HEALTH STATISTICS -->
+
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <div class="stat-icon">✚</div>
+                <h3 id="hospitalCount">—</h3>
+                <p>Registered Hospitals</p>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">▣</div>
+                <h3 id="normalBeds">—</h3>
+                <p>Normal Beds</p>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">♥</div>
+                <h3 id="icuBeds">—</h3>
+                <p>ICU Beds</p>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">🩸</div>
+                <h3 id="bloodUnits">—</h3>
+                <p>Blood Units</p>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">⚕</div>
+                <h3 id="vaccineCount">—</h3>
+                <p>Vaccination Schedules</p>
+            </div>
+
+        </section>
+
+        <!-- HEALTH OVERVIEW -->
+
+        <section class="section">
+
+            <div class="section-header">
+                <div>
+                    <h2>Health Overview</h2>
+                    <p>Summary of healthcare resources in the system.</p>
+                </div>
+            </div>
+
+            <div id="report"></div>
+
+        </section>
+
+        <!-- HOSPITAL MANAGEMENT -->
+
+        <section class="section" id="hospitals">
+
+            <div class="section-header">
+                <div>
+                    <h2>Hospital Management</h2>
+                    <p>Register and manage hospital information and blood units.</p>
+                </div>
+            </div>
+
+            <form id="hf">
+
+                <h3 id="ht">Add Hospital</h3>
+
+                <label>
+                    Hospital Name
+                    <input name="name" placeholder="Enter hospital name" required>
+                </label>
+
+                <label>
+                    Location
+                    <input name="location" placeholder="Enter hospital location" required>
+                </label>
+
+                <label>
+                    Phone Number
+                    <input name="phone" placeholder="Enter phone number">
+                </label>
+
+                <label>
+                    Email Address
+                    <input name="email" type="email" placeholder="Enter email">
+                </label>
+
+                <label>
+                    Normal Beds
+                    <input name="normal_beds" type="number" min="0" required>
+                </label>
+
+                <label>
+                    ICU Beds
+                    <input name="icu_beds" type="number" min="0" required>
+                </label>
+
+                <p>Blood Units by Blood Group</p>
+
+                <div id="blood"></div>
+
+                <button type="submit">Save Hospital</button>
+                <button type="reset">Clear Form</button>
+
+            </form>
+
+            <div id="hl"></div>
+
+        </section>
+
+        <!-- VACCINATION MANAGEMENT -->
+
+        <section class="section" id="vaccinations">
+
+            <div class="section-header">
+                <div>
+                    <h2>Vaccination Management</h2>
+                    <p>Create and manage vaccination schedules.</p>
+                </div>
+            </div>
+
+            <form id="vf">
+
+                <label class="full-width">
+                    Select Hospital
+                    <select name="hospital_id" id="vh" required></select>
+                </label>
+
+                <label>
+                    Vaccine Name
+                    <input name="vaccine" placeholder="Vaccine name" required>
+                </label>
+
+                <label>
+                    Disease
+                    <input name="disease" placeholder="Disease name" required>
+                </label>
+
+                <label>
+                    Date
+                    <input name="date" type="date" required>
+                </label>
+
+                <label>
+                    Time
+                    <input name="time" type="time" required>
+                </label>
+
+                <label class="full-width">
+                    Age Group
+                    <input name="age" placeholder="e.g. Children aged 1–5 years" required>
+                </label>
+
+                <button type="submit">Save Vaccination</button>
+                <button type="reset">Clear Form</button>
+
+            </form>
+
+            <div id="vl"></div>
+
+        </section>
+
+        <!-- ACTIVITY HISTORY -->
+
+        <section class="section" id="history">
+
+            <div class="section-header">
+                <div>
+                    <h2>Activity History</h2>
+                    <p>Review recent health administration activities.</p>
+                </div>
+
+                <button class="del" id="clear">Clear History</button>
+            </div>
+
+            <div id="log"></div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<!-- DATABASE AND FUNCTIONALITY -->
+
+<script>
+
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = id => document.getElementById(id);
+
+const G = ["A+", "A-", "B+", "B-", "O+", "O-", "AB+", "AB-"];
+
+function T(en, ne) {
+    return document.documentElement.lang === "ne" ? ne : en;
+}
+
+function el(tag, parent, text) {
+
+    const e = document.createElement(tag);
+
+    if (text !== undefined) {
+        e.textContent = text;
+    }
+
+    parent.append(e);
+    return e;
+}
+
+function row(box, label, value) {
+
+    const r = el("div", box);
+    r.className = "row";
+
+    el("b", r, label);
+    el("span", r, value);
+
+}
+
+function table(box, heads, rows) {
+
+    const w = el("div", box);
+    w.className = "scroll";
+
+    const t = el("table", w);
+
+    [heads, ...rows].forEach((cells, i) => {
+
+        const tr = el("tr", t);
+
+        cells.forEach(c => {
+            el(i ? "td" : "th", tr, c);
+        });
+
+    });
+
+}
+
+let editH = null;
+let editV = null;
+
+/* CREATE BLOOD GROUP INPUTS */
+
+G.forEach(g => {
+
+    const l = el("label", $("blood"), g);
+    const i = el("input", l);
+
+    i.type = "number";
+    i.min = 0;
+    i.name = g;
+
+});
+
+/* ERROR HANDLING */
+
+const ok = r => {
+
+    if (r.error) {
+        alert(r.error.message);
+    }
+
+    return !r.error;
+
+};
+
+/* EDIT AND DELETE BUTTONS */
+
+function actions(box, edit, tableName, id) {
+
+    el("button", box, "Edit").onclick = edit;
+
+    const d = el("button", box, "Delete");
+    d.className = "del";
+
+    d.onclick = async () => {
+
+        if (
+            await siteConfirm(
+                "Delete this item? This cannot be undone."
+            ) &&
+            ok(
+                await db
+                    .from(tableName)
+                    .delete()
+                    .eq("id", id)
+            )
+        ) {
+
+            load();
+
+        }
+
+    };
+
+}
+
+/* LOAD DATABASE RECORDS */
+
+async function load() {
+
+    const h = await db
+        .from("health_hospitals")
+        .select()
+        .order("id");
+
+    const v = await db
+        .from("health_vaccines")
+        .select()
+        .order("date");
+
+    const l = await db
+        .from("health_history")
+        .select()
+        .order("id", { ascending: false })
+        .limit(100);
+
+    if (![h, v, l].every(ok)) {
+        return;
+    }
+
+    ["report", "hl", "vl", "log"].forEach(i => {
+        $(i).textContent = "";
+    });
+
+    $("vh").textContent = "";
+
+    const sum = f =>
+        h.data.reduce((s, x) => s + f(x), 0);
+
+    /* REPORT SUMMARY */
+
+    [
+        ["Hospitals", h.data.length],
+
+        [
+            "Normal beds",
+            sum(x => Number(x.normal_beds) || 0)
+        ],
+
+        [
+            "ICU beds",
+            sum(x => Number(x.icu_beds) || 0)
+        ],
+
+        [
+            "Blood units",
+            sum(x =>
+                Object.values(x.blood || {})
+                    .reduce((a, b) => a + (Number(b) || 0), 0)
+            )
+        ],
+
+        ["Vaccination schedules", v.data.length]
+
+    ].forEach(r => row($("report"), ...r));
+
+    /* DASHBOARD STATISTICS */
+
+    $("hospitalCount").textContent = h.data.length;
+
+    $("normalBeds").textContent =
+        sum(x => Number(x.normal_beds) || 0);
+
+    $("icuBeds").textContent =
+        sum(x => Number(x.icu_beds) || 0);
+
+    $("bloodUnits").textContent =
+        sum(x =>
+            Object.values(x.blood || {})
+                .reduce((a, b) => a + (Number(b) || 0), 0)
+        );
+
+    $("vaccineCount").textContent = v.data.length;
+
+    /* HOSPITAL RECORDS */
+
+    h.data.forEach(x => {
+
+        // Add hospital to vaccination dropdown
+        $("vh").add(new Option(x.name, x.id));
+
+        // Create hospital card
+        const a = el("article", $("hl"));
+
+        // Hospital name
+        el("h3", a, x.name || "Unnamed Hospital");
+
+        // Hospital location
+        const location = el(
+            "p",
+            a,
+            x.location || "Location not provided"
+        );
+
+        location.className = "hospital-location";
+
+        // Contact and bed information
+        const details = el("div", a);
+        details.className = "hospital-details";
+
+        const addDetail = (label, value) => {
+
+            const box = el("div", details);
+            box.className = "hospital-detail";
+
+            el("small", box, label);
+            el("strong", box, String(value || "Not provided"));
+
+        };
+
+        addDetail("Phone Number", x.phone);
+        addDetail("Email Address", x.email);
+
+        addDetail(
+            "Normal Beds",
+            Number(x.normal_beds) || 0
+        );
+
+        addDetail(
+            "ICU Beds",
+            Number(x.icu_beds) || 0
+        );
+
+        // Blood stock information
+        const bloodSection = el("div", a);
+        bloodSection.className = "blood-stock";
+
+        el("h4", bloodSection, "Blood Stock Availability");
+
+        const bloodList = el("div", bloodSection);
+        bloodList.className = "blood-stock-list";
+
+        G.forEach(g => {
+
+            const units = Number(x.blood?.[g]) || 0;
+
+            const chip = el(
+                "span",
+                bloodList,
+                `${g}: ${units}`
+            );
+
+            chip.className = "blood-chip";
+
+        });
+
+        // Edit and delete buttons
+        actions(
+            a,
+
+            () => {
+
+                editH = x.id;
+
+                const f = $("hf");
+
+                [
+                    "name",
+                    "location",
+                    "phone",
+                    "email",
+                    "normal_beds",
+                    "icu_beds"
+                ].forEach(k => {
+
+                    f.elements[k].value = x[k] ?? "";
+
+                });
+
+                G.forEach(g => {
+
+                    f.elements[g].value = x.blood?.[g] ?? "";
+
+                });
+
+                $("ht").textContent = "Edit Hospital";
+
+                f.scrollIntoView({
+                    behavior: "smooth",
+                    block: "start"
+                });
+
+            },
+
+            "health_hospitals",
+            x.id
+        );
+
+    });
+
+    /* VACCINATION RECORDS */
+
+    v.data.forEach(x => {
+
+        const a = el("article", $("vl"));
+
+        el("h3", a, x.vaccine);
+
+        el(
+            "p",
+            a,
+            [
+                h.data.find(y => y.id === x.hospital_id)?.name || "Hospital not found",
+                x.disease,
+                x.date,
+                x.time,
+                x.age
+            ].join(" · ")
+        );
+
+        actions(
+            a,
+
+            () => {
+
+                editV = x.id;
+
+                const f = $("vf");
+
+                [
+                    "hospital_id",
+                    "vaccine",
+                    "disease",
+                    "date",
+                    "time",
+                    "age"
+                ].forEach(k => {
+
+                    f.elements[k].value = x[k] ?? "";
+
+                });
+
+                f.scrollIntoView({
+                    behavior: "smooth",
+                    block: "start"
+                });
+
+            },
+
+            "health_vaccines",
+            x.id
+        );
+
+    });
+
+    /* ACTIVITY HISTORY */
+
+    l.data.forEach(x => {
+
+        row(
+            $("log"),
+            new Date(x.at).toLocaleDateString(),
+            x.action
+        );
+
+    });
+
+}
+
+/* SAVE DATABASE RECORD */
+
+const save = async (tableName, id, data) => {
+
+    return ok(
+        await (
+            id
+                ? db.from(tableName).update(data).eq("id", id)
+                : db.from(tableName).insert(data)
+        )
+    );
+
+};
+
+/* HOSPITAL FORM SUBMISSION */
+
+$("hf").onsubmit = async e => {
+
+    e.preventDefault();
+
+    const f = e.target;
+    const data = { blood: {} };
+
+    [
+        "name",
+        "location",
+        "phone",
+        "email",
+        "normal_beds",
+        "icu_beds"
+    ].forEach(k => {
+
+        data[k] = f.elements[k].value.trim();
+
+    });
+
+    // Store bed counts as numbers
+    data.normal_beds = Number(data.normal_beds);
+    data.icu_beds = Number(data.icu_beds);
+
+    G.forEach(g => {
+
+        const value = f.elements[g].value;
+
+        if (value !== "") {
+            data.blood[g] = Number(value);
+        }
+
+    });
+
+    if (await save("health_hospitals", editH, data)) {
+
+        f.reset();
+        await load();
+
+    }
+
+};
+
+/* VACCINATION FORM SUBMISSION */
+
+$("vf").onsubmit = async e => {
+
+    e.preventDefault();
+
+    if (
+        await save(
+            "health_vaccines",
+            editV,
+            Object.fromEntries(new FormData(e.target))
+        )
+    ) {
+
+        e.target.reset();
+        await load();
+
+    }
+
+};
+
+/* FORM RESET */
+
+$("hf").onreset = () => {
+
+    editH = null;
+    $("ht").textContent = "Add Hospital";
+
+};
+
+$("vf").onreset = () => {
+
+    editV = null;
+
+};
+
+/* CLEAR ACTIVITY HISTORY */
+
+$("clear").onclick = async () => {
+
+    if (
+        await siteConfirm(
+            "Delete this item? This cannot be undone."
+        ) &&
+        ok(
+            await db
+                .from("health_history")
+                .delete()
+                .gt("id", 0)
+        )
+    ) {
+
+        load();
+
+    }
+
+};
+
+/* SIDEBAR ACTIVE NAVIGATION */
+
+document.querySelectorAll(".nav-link").forEach(link => {
+
+    link.addEventListener("click", () => {
+
+        document.querySelectorAll(".nav-link").forEach(item => {
+            item.classList.remove("active");
+        });
+
+        link.classList.add("active");
+
+    });
+
+});
+
+/* INITIAL LOAD */
+
+load();
+
+</script>
+
+</body>
+</html>

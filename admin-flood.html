@@ -1,0 +1,976 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+
+<title>Flood Admin | Nagarik One</title>
+
+<script src="prefs.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="auth-guard.js" data-role="flood"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+:root {
+    --navy: #102b50;
+    --navy-dark: #091d38;
+    --teal: #159b9b;
+    --red: #c63e50;
+    --bg: #f3f6fa;
+    --white: #ffffff;
+    --text: #26364b;
+    --muted: #7c899b;
+    --border: #e4eaf1;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+}
+
+[hidden] {
+    display: none !important;
+}
+
+/* SIDEBAR */
+
+.sidebar {
+    width: 250px;
+    height: 100vh;
+    position: fixed;
+    left: 0;
+    top: 0;
+    background: var(--navy-dark);
+    color: white;
+    padding: 25px 17px;
+    display: flex;
+    flex-direction: column;
+    z-index: 10;
+    overflow-y: auto;
+}
+
+.brand {
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    padding: 5px 10px;
+}
+
+.brand span {
+    color: #36c5bd;
+}
+
+.brand small {
+    display: block;
+    font-size: 10px;
+    color: #9aacc2;
+    letter-spacing: 2px;
+    margin-top: 7px;
+}
+
+.sidebar-heading {
+    color: #8095ae;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 1.5px;
+    margin: 40px 10px 12px;
+}
+
+.nav-link {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 13px 12px;
+    margin: 3px 0;
+    border-radius: 9px;
+    color: #c2cede;
+    text-decoration: none;
+    font-size: 14px;
+    transition: .2s;
+}
+
+.nav-link:hover,
+.nav-link.active {
+    background: #1b4265;
+    color: white;
+}
+
+.nav-link.active {
+    border-left: 3px solid #36c5bd;
+}
+
+.nav-icon {
+    width: 22px;
+    text-align: center;
+    font-size: 17px;
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+    padding: 15px 10px;
+    border-top: 1px solid #29415e;
+    color: #9fb0c4;
+    font-size: 12px;
+}
+
+.status-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #32c48d;
+    margin-right: 7px;
+}
+
+/* MAIN AREA */
+
+.main-area {
+    margin-left: 250px;
+    min-height: 100vh;
+}
+
+.topbar {
+    height: 75px;
+    background: white;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 35px;
+}
+
+.topbar h2 {
+    margin: 0;
+    font-size: 19px;
+    color: var(--navy);
+}
+
+.admin-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.admin-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #dff5f2;
+    color: #087f80;
+    display: grid;
+    place-items: center;
+    font-weight: bold;
+}
+
+.content {
+    max-width: 1400px;
+    margin: auto;
+    padding: 30px 35px;
+}
+
+/* WELCOME */
+
+.welcome {
+    margin-bottom: 27px;
+}
+
+.welcome h1 {
+    color: var(--navy);
+    font-size: 25px;
+    margin: 0 0 8px;
+}
+
+.welcome p {
+    color: var(--muted);
+    margin: 0;
+    font-size: 14px;
+}
+
+/* STATISTICS */
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.stat-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 20px;
+    box-shadow: 0 3px 12px rgba(20,45,75,.03);
+}
+
+.stat-icon {
+    width: 39px;
+    height: 39px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    background: #e6f5f4;
+    color: #078c8c;
+    font-size: 19px;
+    margin-bottom: 15px;
+}
+
+.stat-card h3 {
+    color: var(--navy);
+    font-size: 25px;
+    margin: 0 0 6px;
+}
+
+.stat-card p {
+    color: var(--muted);
+    font-size: 12px;
+    margin: 0;
+}
+
+/* SECTIONS */
+
+.section {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 24px;
+    margin-bottom: 25px;
+    scroll-margin-top: 20px;
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.section-header h2 {
+    color: var(--navy);
+    font-size: 18px;
+    margin: 0;
+}
+
+.section-header p {
+    color: var(--muted);
+    font-size: 12px;
+    margin: 6px 0 0;
+}
+
+/* FILTERS */
+
+.filters {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+input,
+select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #dce3ec;
+    border-radius: 8px;
+    background: white;
+    font: inherit;
+    font-size: 13px;
+    outline: none;
+}
+
+input:focus,
+select:focus {
+    border-color: var(--teal);
+    box-shadow: 0 0 0 3px rgba(21,155,155,.1);
+}
+
+/* PLEDGE CARDS */
+
+#list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.pledge-card {
+    background: #f9fbfd;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 18px;
+    min-width: 0;
+}
+
+.pledge-card h3 {
+    color: var(--navy);
+    font-size: 16px;
+    margin: 0 0 8px;
+}
+
+.pledge-category {
+    display: inline-block;
+    padding: 6px 9px;
+    background: #e6f5f4;
+    color: #087f80;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: bold;
+    margin-bottom: 12px;
+}
+
+.pledge-quantity {
+    font-size: 20px;
+    font-weight: bold;
+    color: var(--navy);
+    margin: 10px 0;
+}
+
+.pledge-details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+    margin: 15px 0;
+}
+
+.detail-box {
+    padding: 10px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    min-width: 0;
+}
+
+.detail-box small {
+    display: block;
+    font-size: 10px;
+    color: var(--muted);
+    margin-bottom: 5px;
+}
+
+.detail-box strong {
+    color: var(--navy);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.pledge-note {
+    background: white;
+    border-left: 3px solid var(--teal);
+    padding: 11px;
+    border-radius: 5px;
+    font-size: 12px;
+    line-height: 1.6;
+    margin: 13px 0;
+    overflow-wrap: anywhere;
+}
+
+.status-label {
+    display: block;
+    color: #526277;
+    font-size: 11px;
+    font-weight: bold;
+    margin: 15px 0 5px;
+}
+
+.status-select {
+    font-weight: 600;
+}
+
+/* STATUS COLORS */
+
+.status-select.pending {
+    color: #9b6900;
+    background: #fff8e7;
+}
+
+.status-select.contacted {
+    color: #185b9d;
+    background: #eaf3ff;
+}
+
+.status-select.received {
+    color: #087c53;
+    background: #e7f8f0;
+}
+
+.status-select.declined {
+    color: #b42335;
+    background: #fff0f1;
+}
+
+/* EMPTY AND ERROR STATES */
+
+.empty-state {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 35px 15px;
+    color: var(--muted);
+    background: #f9fbfd;
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+    font-size: 13px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1150px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 800px) {
+    .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+        padding: 13px;
+    }
+
+    .sidebar-heading,
+    .sidebar-bottom {
+        display: none;
+    }
+
+    .sidebar nav {
+        display: flex;
+        overflow-x: auto;
+        gap: 5px;
+        margin-top: 12px;
+    }
+
+    .nav-link {
+        white-space: nowrap;
+        padding: 10px;
+        font-size: 12px;
+    }
+
+    .main-area {
+        margin-left: 0;
+    }
+
+    .topbar {
+        padding: 0 18px;
+    }
+
+    .content {
+        padding: 22px 16px;
+    }
+}
+
+@media (max-width: 550px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    #list {
+        grid-template-columns: 1fr;
+    }
+
+    .filters {
+        grid-template-columns: 1fr;
+    }
+
+    .section {
+        padding: 17px;
+    }
+
+    .admin-info span {
+        display: none;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+
+<aside class="sidebar">
+
+    <div class="brand">
+        NAGARIK<span> ONE</span>
+        <small>FLOOD ADMINISTRATION</small>
+    </div>
+
+    <div class="sidebar-heading">FLOOD MANAGEMENT</div>
+
+    <nav>
+
+        <a href="#overview" class="nav-link active">
+            <span class="nav-icon">▦</span>
+            Dashboard
+        </a>
+
+        <a href="#pledges" class="nav-link">
+            <span class="nav-icon">📦</span>
+            Material Pledges
+        </a>
+
+    </nav>
+
+    <div class="sidebar-bottom">
+        <span class="status-dot"></span>
+        Flood workspace active
+    </div>
+
+</aside>
+
+<!-- MAIN CONTENT -->
+
+<div class="main-area">
+
+    <header class="topbar">
+
+        <h2>Flood Dashboard</h2>
+
+        <div class="admin-info">
+            <div class="admin-avatar">FA</div>
+            <span>Flood Administrator</span>
+        </div>
+
+    </header>
+
+    <main class="content">
+
+        <!-- WELCOME -->
+
+        <section class="welcome" id="overview">
+
+            <h1>Flood Administration</h1>
+
+            <p>
+                Manage flood relief material pledges and coordinate
+                emergency assistance.
+            </p>
+
+        </section>
+
+        <!-- STATISTICS -->
+
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <div class="stat-icon">📦</div>
+                <h3 id="totalCount">—</h3>
+                <p>Total Material Pledges</p>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">◷</div>
+                <h3 id="pendingCount">—</h3>
+                <p>Pending Pledges</p>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">☎</div>
+                <h3 id="contactedCount">—</h3>
+                <p>Contacted Donors</p>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">✓</div>
+                <h3 id="receivedCount">—</h3>
+                <p>Received Pledges</p>
+            </div>
+
+        </section>
+
+        <!-- MATERIAL PLEDGES -->
+
+        <section class="section" id="pledges">
+
+            <div class="section-header">
+
+                <div>
+                    <h2>Material Pledge Management</h2>
+
+                    <p>
+                        Review donations and update their collection status.
+                    </p>
+                </div>
+
+            </div>
+
+            <!-- SEARCH AND FILTER -->
+
+            <div class="filters">
+
+                <input
+                    type="search"
+                    id="search"
+                    placeholder="Search material, donor or area..."
+                >
+
+                <select id="filterStatus">
+
+                    <option value="all">All Statuses</option>
+                    <option value="Pending">Pending</option>
+                    <option value="Contacted">Contacted</option>
+                    <option value="Received">Received</option>
+                    <option value="Declined">Declined</option>
+
+                </select>
+
+            </div>
+
+            <div id="list">
+
+                <div class="empty-state">
+                    Loading material pledges...
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<!-- DATABASE AND FUNCTIONALITY -->
+
+<script>
+
+const db = supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+const $ = id => document.getElementById(id);
+
+let materials = [];
+
+/* CREATE ELEMENT */
+
+function el(tag, parent, text) {
+
+    const element = document.createElement(tag);
+
+    if (text !== undefined && text !== null) {
+        element.textContent = String(text);
+    }
+
+    parent.append(element);
+
+    return element;
+
+}
+
+/* UPDATE STATISTICS */
+
+function updateStats() {
+
+    $("totalCount").textContent = materials.length;
+
+    $("pendingCount").textContent =
+        materials.filter(x => x.status === "Pending").length;
+
+    $("contactedCount").textContent =
+        materials.filter(x => x.status === "Contacted").length;
+
+    $("receivedCount").textContent =
+        materials.filter(x => x.status === "Received").length;
+
+}
+
+/* CREATE DETAIL BOX */
+
+function addDetail(parent, label, value) {
+
+    const box = el("div", parent);
+    box.className = "detail-box";
+
+    el("small", box, label);
+
+    el(
+        "strong",
+        box,
+        value !== null && value !== undefined && value !== ""
+            ? value
+            : "Not provided"
+    );
+
+}
+
+/* STATUS CLASS */
+
+function statusClass(status) {
+
+    return String(status || "Pending").toLowerCase();
+
+}
+
+/* RENDER MATERIAL CARDS */
+
+function renderMaterials() {
+
+    const list = $("list");
+
+    list.textContent = "";
+
+    const search = $("search").value.trim().toLowerCase();
+
+    const filter = $("filterStatus").value;
+
+    const filtered = materials.filter(x => {
+
+        const searchable = [
+            x.category,
+            x.item,
+            x.quantity,
+            x.unit,
+            x.condition,
+            x.handover,
+            x.area,
+            x.email,
+            x.note
+        ].join(" ").toLowerCase();
+
+        const matchesSearch = searchable.includes(search);
+
+        const matchesStatus =
+            filter === "all" || x.status === filter;
+
+        return matchesSearch && matchesStatus;
+
+    });
+
+    if (!filtered.length) {
+
+        const empty = el("div", list);
+
+        empty.className = "empty-state";
+
+        empty.textContent =
+            materials.length
+                ? "No matching material pledges found."
+                : "No material pledges have been submitted yet.";
+
+        return;
+
+    }
+
+    filtered.forEach(x => {
+
+        const card = el("article", list);
+        card.className = "pledge-card";
+
+        // Category
+
+        const category = el(
+            "span",
+            card,
+            x.category || "General Material"
+        );
+
+        category.className = "pledge-category";
+
+        // Material name
+
+        el(
+            "h3",
+            card,
+            x.item || "Material pledge"
+        );
+
+        // Quantity
+
+        el(
+            "div",
+            card,
+            `${x.quantity ?? "Not specified"} ${x.unit || ""}`
+        ).className = "pledge-quantity";
+
+        // Details
+
+        const details = el("div", card);
+        details.className = "pledge-details";
+
+        addDetail(
+            details,
+            "Material Condition",
+            x.condition
+        );
+
+        addDetail(
+            details,
+            "Handover Method",
+            x.handover
+        );
+
+        addDetail(
+            details,
+            "Area / Location",
+            x.area
+        );
+
+        addDetail(
+            details,
+            "Donor Email",
+            x.email
+        );
+
+        // Additional note
+
+        if (x.note) {
+
+            const note = el("div", card);
+
+            note.className = "pledge-note";
+
+            el("strong", note, "Additional Note");
+
+            el("div", note, x.note);
+
+        }
+
+        // Status label
+
+        const label = el(
+            "label",
+            card,
+            "Pledge Status"
+        );
+
+        label.className = "status-label";
+
+        // Status dropdown
+
+        const select = el("select", card);
+
+        select.className =
+            "status-select " + statusClass(x.status);
+
+        [
+            "Pending",
+            "Contacted",
+            "Received",
+            "Declined"
+        ].forEach(status => {
+
+            select.add(
+                new Option(
+                    status,
+                    status,
+                    false,
+                    status === (x.status || "Pending")
+                )
+            );
+
+        });
+
+        // Update status in Supabase
+
+        select.onchange = async () => {
+
+            const newStatus = select.value;
+
+            select.disabled = true;
+
+            const result = await db
+                .from("flood_materials")
+                .update({ status: newStatus })
+                .eq("id", x.id);
+
+            select.disabled = false;
+
+            if (result.error) {
+
+                alert(result.error.message);
+
+                select.value = x.status || "Pending";
+
+                return;
+
+            }
+
+            x.status = newStatus;
+
+            select.className =
+                "status-select " + statusClass(newStatus);
+
+            updateStats();
+
+        };
+
+    });
+
+}
+
+/* LOAD DATABASE RECORDS */
+
+async function load() {
+
+    $("list").textContent = "Loading material pledges...";
+
+    const result = await db
+        .from("flood_materials")
+        .select()
+        .order("id", { ascending: false });
+
+    if (result.error) {
+
+        $("list").textContent = "";
+
+        const error = el("div", $("list"));
+
+        error.className = "empty-state";
+
+        error.textContent = result.error.message;
+
+        return;
+
+    }
+
+    materials = result.data || [];
+
+    updateStats();
+
+    renderMaterials();
+
+}
+
+/* SEARCH */
+
+$("search").addEventListener("input", renderMaterials);
+
+/* STATUS FILTER */
+
+$("filterStatus").addEventListener("change", renderMaterials);
+
+/* SIDEBAR ACTIVE NAVIGATION */
+
+document.querySelectorAll(".nav-link").forEach(link => {
+
+    link.addEventListener("click", () => {
+
+        document.querySelectorAll(".nav-link").forEach(item => {
+            item.classList.remove("active");
+        });
+
+        link.classList.add("active");
+
+    });
+
+});
+
+/* INITIAL LOAD */
+
+load();
+
+</script>
+
+</body>
+</html>

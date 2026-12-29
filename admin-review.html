@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login | NAGARIK ONE</title>
+    <link rel="stylesheet" href="admin-review.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="auth-guard.js" data-role="publicvoice"></script>
+<link rel="stylesheet" href="theme.css">
+<style>.login-card form,.login-card h1,.login-card>p{display:none}main,.content-reports-section{max-width:760px;margin:auto;padding:16px}</style>
+<script src="prefs.js"></script>
+</head>
+<body>
+
+    <header class="admin-header">
+        <h2>NAGARIK ONE</h2>
+        <span>ADMIN PORTAL</span>
+    </header>
+
+    <main class="login-container">
+        <section class="login-card">
+            <h1>Admin Login</h1>
+            <p>Authorized administrators only</p>
+
+            <form id="adminLoginForm">
+                <div class="form-group">
+                    <label for="adminUsername">Admin Username</label>
+                    <input
+                        type="text"
+                        id="adminUsername"
+                        required
+                        autocomplete="username"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="adminPassword">Password</label>
+                    <input
+                        type="password"
+                        id="adminPassword"
+                        required
+                        autocomplete="current-password"
+                    >
+                </div>
+
+                <button type="submit">Login</button>
+                <p id="loginMessage" role="alert"></p>
+            </form>
+
+            <a href="admin-dashboard.html">Back to dashboard</a>
+        </section>
+    </main>
+
+    <!-- CONTENT REPORTS -->
+
+<section class="content-reports-section">
+
+    <h2>Reported Content</h2>
+
+    <p>Review content reported by citizens.</p>
+
+    <div id="contentReportList">
+        <p>Loading content reports...</p>
+    </div>
+
+</section>
+    <script src="complaint-storage.js"></script>
+    <script src="admin-review.js"></script>
+</body>
+</html>

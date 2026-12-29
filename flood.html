@@ -1,0 +1,44 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Emergency: Rasuwa Flood Relief 2026</title><script src="prefs.js"></script><style>*{box-sizing:border-box}main{max-width:760px;margin:auto;padding:16px}article{padding:16px;margin:14px 0}h2{color:#0b2a5b;margin:0 0 8px;font-size:1.2rem}input,select,textarea,main button,.go{font:inherit;width:100%;padding:12px;margin:5px 0;border-radius:8px;border:1px solid #b9c3d6}main button,.go{display:block;background:#0b2a5b;color:#fff;font-weight:700;text-align:center;text-decoration:none;cursor:pointer}.go{background:#c8102e}.check{display:flex;gap:8px}.check input{width:auto}[hidden]{display:none!important}</style></head><body>
+<main>
+<article><h2>Bhote Koshi flood, Rasuwa · 26 August 2026</h2><p>A flash flood on the Bhote Koshi and Trishuli rivers caused severe loss of life and damaged homes, roads and bridges in Rasuwa and neighbouring districts.</p><a class="go" href="tel:1234">Disaster hotline 1234</a></article>
+<article><h2>Donate money</h2><p>Pay only on the official Prime Minister Disaster Relief Fund portal. Check the recipient name before paying. This site never takes your money.</p><a class="go" href="https://pmdrf.nchl.com.np/" target="_blank" rel="noopener">Open official donation portal</a></article>
+<article id="gate" hidden><p>Log in to pledge materials.</p><a class="go" href="login.html">Log in</a></article>
+<div id="user" hidden>
+<article><h2>Donate materials</h2><p>This is a pledge. Do not bring items until arrangements are confirmed.</p>
+<form id="mat">
+<select name="category" required><option value="">Category</option><option>Food &amp; Groceries</option><option>Clothing</option><option>Kitchen Utensils</option><option>Hygiene &amp; Basic Needs</option><option>Bedding</option><option>Other</option></select>
+<input name="item" placeholder="Item name" required maxlength="100">
+<input name="quantity" type="number" min="1" step="any" placeholder="Quantity" required>
+<select name="unit" required><option value="">Unit</option><option>Pieces</option><option>Kilograms</option><option>Litres</option><option>Boxes</option><option>Bags</option><option>Sets</option><option>Packs</option></select>
+<select name="condition" required><option value="">Condition</option><option>Sealed and unexpired</option><option>New / unused</option><option>Clean and reusable</option></select>
+<select name="handover" required><option value="">Handover</option><option>Deliver after arrangements confirmed</option><option>Discuss collection arrangements</option></select>
+<input name="area" placeholder="Your area" required maxlength="100">
+<textarea name="note" placeholder="Message (optional)" maxlength="500"></textarea>
+<label class="check"><input type="checkbox" required> The details are true and the items are safe to use.</label>
+<button>Submit pledge</button></form></article>
+<article><h2>My history</h2><div id="history"></div></article>
+</div><p id="msg" role="status"></p></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script>
+<script>
+const $=id=>document.getElementById(id),db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+function line(t){const p=document.createElement('p');p.textContent=t;$('history').append(p)}
+async function history(){
+  const {data:{session}}=await db.auth.getSession();
+  $('gate').hidden=!!session;$('user').hidden=!session;if(!session)return;
+  const id=session.user.id,q=t=>db.from(t).select().eq('user_id',id).order('id',{ascending:false});
+  const m=await q('flood_materials');
+  $('history').textContent='';
+  if(m.error)return line('Could not load history. Check that flood.sql was run.');
+  m.data.forEach(x=>line(x.created_at.slice(0,10)+' · '+x.quantity+' '+x.unit+' '+x.item+' · '+x.status));
+  if(!m.data.length)line('Nothing yet.');
+}
+for(const [form,table] of [['mat','flood_materials']])
+  $(form).onsubmit=async e=>{
+    e.preventDefault();const f=e.target,b=f.querySelector('button');b.disabled=true;
+    const row=Object.fromEntries(new FormData(f));
+    const {error}=await db.from(table).insert(row);b.disabled=false;
+    if(error)return alert(error.message);
+    f.reset();alert('Saved. Thank you.');history();
+  };
+history();
+</script></body></html>

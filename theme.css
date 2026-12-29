@@ -1,0 +1,198 @@
+
+:root {
+    --navy: #0b2a5b;
+    --red: #c8102e;
+    --line: #dde3ee;
+    --bg: #f5f7fb;
+}
+
+body {
+    font-family: Inter, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif !important;
+    background: var(--bg) !important;
+    color: #1b2740;
+    margin: 0;
+    line-height: 1.55;
+}
+
+body > header:not(#bar) {
+    display: none !important;
+}
+
+#bar {
+    display: block !important;
+    position: static !important;
+    background: var(--navy) !important;
+    color: #fff;
+    border-bottom: 3px solid var(--red) !important;
+    padding: 0 !important;
+    height: auto !important;
+}
+
+#bar .in {
+    max-width: 1100px;
+    margin: auto;
+    padding: 10px 16px 14px;
+}
+
+#bar .gov {
+    font-size: .75rem;
+    letter-spacing: .05em;
+    opacity: .85;
+}
+
+#bar .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+}
+
+#bar .title {
+    font-size: 1.35rem;
+    font-weight: 700;
+}
+
+#bar a,
+#bar button {
+    all: unset;
+    cursor: pointer;
+    border: 1px solid rgba(255,255,255,.5);
+    border-radius: 8px;
+    padding: 7px 14px;
+    font-size: .88rem;
+    font-weight: 600;
+    color: #fff;
+}
+
+#bar #prefs {
+    display: flex;
+    gap: 8px;
+    padding: 0;
+    width: auto;
+    flex-basis: auto;
+}
+
+#bar .acts {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+/* PUBLIC VOICE HERO
+   Important: Do not use the background shorthand here.
+   It would erase the background image from public-voice.css.
+*/
+
+.public-hero {
+    background-color: var(--navy) !important;
+    padding-top: 32px !important;
+}
+
+.public-hero * {
+    color: #fff !important;
+}
+
+/* Preserve gold hero heading and label accents */
+.public-hero .hero-label,
+.public-hero .hero-copy h1 span {
+    color: #f0c77d !important;
+}
+
+.section-card,
+.stat-card,
+article,
+details,
+main li a {
+    border-radius: 10px;
+}
+
+.section-card,
+.stat-card,
+article,
+details {
+    background: #fff;
+    border: 1px solid var(--line) !important;
+    box-shadow: 0 1px 3px rgba(11,42,91,.08) !important;
+}
+
+main input,
+main select,
+main textarea {
+    border: 1px solid #b9c3d6 !important;
+    border-radius: 8px !important;
+}
+
+main button[type=submit],
+#submitPoll {
+    background: var(--navy) !important;
+    color: #fff !important;
+    border: 0 !important;
+    border-radius: 8px !important;
+}
+
+h1,
+h2,
+h3 {
+    letter-spacing: -.01em;
+}
+
+img,
+video {
+    max-width: 100%;
+}
+
+#modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(8,18,40,.55);
+    display: grid;
+    place-items: center;
+    z-index: 99999;
+    padding: 20px;
+}
+
+#modal div.box {
+    background: #fff;
+    color: #1b2740;
+    border-radius: 12px;
+    border-top: 4px solid var(--red);
+    padding: 22px;
+    width: min(380px,100%);
+    box-shadow: 0 10px 40px rgba(0,0,0,.3);
+}
+
+#modal p {
+    white-space: pre-line;
+    margin: 0 0 16px;
+}
+
+#modal input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px;
+    margin-bottom: 14px;
+}
+
+#modal .acts {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+#modal button {
+    font: 600 .95rem sans-serif;
+    padding: 9px 20px;
+    border-radius: 8px;
+    border: 1px solid var(--navy);
+    background: #fff;
+    color: var(--navy);
+    width: auto;
+    cursor: pointer;
+}
+
+#modal button.ok {
+    background: var(--navy);
+    color: #fff;
+}

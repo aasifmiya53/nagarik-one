@@ -1,0 +1,1171 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#102b50">
+<meta name="description" content="Explore volunteering, education and scholarship opportunities through NAGARIK ONE.">
+<title>Education & Opportunities | NAGARIK ONE</title>
+
+<script src="prefs.js"></script>
+
+<style>
+:root {
+    --navy: #102b50;
+    --navy-dark: #091d38;
+    --red: #c8102e;
+    --bg: #f4f6fa;
+    --white: #fff;
+    --text: #1d2939;
+    --muted: #667085;
+    --border: #e2e7ef;
+    --shadow: 0 5px 20px rgba(16,43,80,.07);
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+}
+
+a { text-decoration: none; }
+
+/* HEADER */
+
+header {
+    background: var(--navy);
+    color: white;
+    border-bottom: 4px solid var(--red);
+}
+
+.header-inner {
+    max-width: 1150px;
+    margin: auto;
+    padding: 17px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.brand {
+    color: white;
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: .7px;
+}
+
+.brand span { color: #f15b70; }
+
+.home-link {
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 9px 14px;
+    border: 1px solid rgba(255,255,255,.35);
+    border-radius: 7px;
+}
+
+.home-link:hover {
+    background: white;
+    color: var(--navy);
+}
+
+/* HERO */
+
+.hero {
+    background: linear-gradient(120deg, var(--navy-dark), var(--navy));
+    color: white;
+    padding: 48px 20px 65px;
+}
+
+.hero-inner {
+    max-width: 1050px;
+    margin: auto;
+}
+
+.hero-label {
+    display: inline-block;
+    background: rgba(255,255,255,.12);
+    border: 1px solid rgba(255,255,255,.2);
+    padding: 7px 13px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+    margin-bottom: 16px;
+}
+
+.hero h1 {
+    font-size: clamp(29px, 5vw, 42px);
+    line-height: 1.2;
+    margin: 0 0 12px;
+}
+
+.hero p {
+    color: #d8e2f0;
+    max-width: 650px;
+    line-height: 1.7;
+    font-size: 15px;
+    margin: 0;
+}
+
+/* MAIN */
+
+main {
+    max-width: 1050px;
+    margin: -27px auto 60px;
+    padding: 0 20px;
+    position: relative;
+}
+
+.content-panel {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 25px;
+    box-shadow: var(--shadow);
+}
+
+/* TABS */
+
+.tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    background: #f0f3f8;
+    padding: 6px;
+    border-radius: 11px;
+    margin-bottom: 22px;
+}
+
+.tabs button {
+    border: 0;
+    border-radius: 8px;
+    padding: 14px 10px;
+    background: transparent;
+    color: var(--navy);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.tabs button[aria-pressed="true"] {
+    background: var(--navy);
+    color: white;
+    box-shadow: 0 4px 12px rgba(16,43,80,.18);
+}
+
+.tabs button:focus-visible,
+.go:focus-visible,
+.home-link:focus-visible {
+    outline: 3px solid #e69aa7;
+    outline-offset: 3px;
+}
+
+/* SECTION INTRO */
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+.section-heading h2 {
+    color: var(--navy);
+    margin: 0;
+    font-size: 22px;
+}
+
+.intro {
+    color: var(--muted);
+    line-height: 1.7;
+    margin: 8px 0 22px;
+    font-size: 14px;
+}
+
+/* SEARCH */
+
+.search-box { margin-bottom: 22px; }
+
+.search-box input {
+    width: 100%;
+    padding: 14px 16px;
+    border: 1px solid #d6deea;
+    border-radius: 9px;
+    font: inherit;
+    background: #fbfcfe;
+    outline: none;
+}
+
+.search-box input:focus {
+    border-color: var(--navy);
+    box-shadow: 0 0 0 3px rgba(16,43,80,.08);
+}
+
+/* OPPORTUNITY CARDS */
+
+#list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 17px;
+}
+
+article {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    min-width: 0;
+    transition: .2s;
+    box-shadow: 0 2px 8px rgba(16,43,80,.025);
+}
+
+article:hover {
+    border-color: #bac8dc;
+    box-shadow: 0 5px 16px rgba(16,43,80,.07);
+}
+
+article.pin {
+    border-top: 3px solid var(--red);
+}
+
+.card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-bottom: 13px;
+}
+
+.tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .4px;
+    padding: 6px 10px;
+    border-radius: 20px;
+    background: #eaf0fa;
+    color: var(--navy);
+}
+
+.tag.open {
+    background: #e3f5ea;
+    color: #146c3a;
+}
+
+.tag.upcoming {
+    background: #fff3df;
+    color: #875600;
+}
+
+.tag.closed {
+    background: #f0f1f4;
+    color: #666e7f;
+}
+
+.tag.pinned {
+    background: #fde8ec;
+    color: var(--red);
+}
+
+article h3 {
+    color: var(--navy);
+    font-size: 18px;
+    line-height: 1.45;
+    margin: 0 0 10px;
+    overflow-wrap: anywhere;
+}
+
+.card-meta {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.7;
+    margin-bottom: 13px;
+}
+
+.card-description {
+    color: #475467;
+    font-size: 13px;
+    line-height: 1.8;
+    margin: 12px 0;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.rows {
+    margin: 15px 0;
+    border-top: 1px solid var(--border);
+}
+
+.row {
+    display: grid;
+    grid-template-columns: 85px 1fr;
+    gap: 10px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--border);
+    line-height: 1.5;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.row b { color: var(--navy); }
+
+.image-details {
+    margin-top: 13px;
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+}
+
+summary {
+    cursor: pointer;
+    color: var(--navy);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+article img {
+    display: block;
+    width: 100%;
+    max-height: 320px;
+    object-fit: contain;
+    margin-top: 13px;
+    border-radius: 8px;
+    background: #f3f5f8;
+}
+
+/* BUTTONS AND APPLICATIONS */
+
+.go {
+    display: inline-block;
+    border: 0;
+    border-radius: 8px;
+    padding: 11px 19px;
+    margin-top: 13px;
+    background: var(--navy);
+    color: white;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.go:hover { background: var(--navy-dark); }
+
+.go:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+.application-form {
+    margin-top: 15px;
+    padding: 16px;
+    background: #f7f9fc;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+}
+
+.application-form[hidden] { display: none; }
+
+.application-form label {
+    display: block;
+    color: var(--navy);
+    font-size: 12px;
+    font-weight: 700;
+    margin: 10px 0 5px;
+}
+
+.application-form input,
+.application-form textarea {
+    display: block;
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #d6deea;
+    border-radius: 7px;
+    font: inherit;
+    font-size: 13px;
+    background: white;
+}
+
+.application-form textarea {
+    resize: vertical;
+    min-height: 85px;
+}
+
+.application-form input:focus,
+.application-form textarea:focus {
+    outline: none;
+    border-color: var(--navy);
+}
+
+.application-status {
+    display: block;
+    padding: 12px;
+    margin-top: 14px;
+    border-radius: 8px;
+    background: #f0f5fb;
+    color: var(--navy);
+    font-size: 12px;
+    line-height: 1.6;
+    font-weight: 600;
+}
+
+/* EMPTY AND ERROR STATES */
+
+.state-message {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 45px 15px;
+    color: var(--muted);
+    line-height: 1.7;
+}
+
+.state-message strong {
+    display: block;
+    color: var(--navy);
+    font-size: 17px;
+    margin-bottom: 7px;
+}
+
+.retry-button {
+    margin-top: 13px;
+    padding: 10px 19px;
+    border: 0;
+    border-radius: 7px;
+    background: var(--navy);
+    color: white;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+/* PROJECT NOTE */
+
+.project-note {
+    margin-top: 22px;
+    padding: 15px 17px;
+    background: white;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--red);
+    border-radius: 8px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+/* FOOTER */
+
+footer {
+    background: var(--navy-dark);
+    color: #d4ddeb;
+    padding: 35px 20px 20px;
+}
+
+.footer-inner {
+    max-width: 1050px;
+    margin: auto;
+}
+
+.footer-top {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 25px;
+    padding-bottom: 25px;
+}
+
+.footer-brand { max-width: 400px; }
+
+.footer-brand h3 {
+    color: white;
+    margin: 0 0 10px;
+    font-size: 20px;
+}
+
+.footer-brand p {
+    font-size: 13px;
+    line-height: 1.8;
+    color: #b8c7dc;
+}
+
+.footer-home {
+    color: white;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.footer-bottom {
+    border-top: 1px solid rgba(255,255,255,.15);
+    padding-top: 17px;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 11px;
+    color: #aebbd0;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:720px) {
+    #list { grid-template-columns: 1fr; }
+}
+
+@media(max-width:600px) {
+    .header-inner { padding: 15px; }
+    .brand { font-size: 18px; }
+    .hero { padding: 40px 17px 55px; }
+    main { padding: 0 12px; }
+    .content-panel { padding: 17px 13px; }
+    .tabs button { font-size: 12px; }
+    article { padding: 17px; }
+    .footer-bottom { flex-direction: column; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="header-inner">
+        <a href="index.html" class="brand">NAGARIK <span>ONE</span></a>
+        <a href="index.html" class="home-link"
+           data-en="← Back to Home"
+           data-ne="← गृहपृष्ठमा फर्कनुहोस्">
+            ← Back to Home
+        </a>
+    </div>
+</header>
+
+<section class="hero">
+    <div class="hero-inner">
+        <div class="hero-label"
+             data-en="EDUCATION & COMMUNITY"
+             data-ne="शिक्षा तथा समुदाय">
+            EDUCATION & COMMUNITY
+        </div>
+
+        <h1 data-en="Education & Opportunities"
+            data-ne="शिक्षा तथा अवसरहरू">
+            Education & Opportunities
+        </h1>
+
+        <p data-en="Discover opportunities to learn, contribute to your community, develop new skills and access educational support."
+           data-ne="नयाँ सीप सिक्न, समुदायमा योगदान दिन र शैक्षिक सहयोग प्राप्त गर्न विभिन्न अवसरहरू खोज्नुहोस्।">
+            Discover opportunities to learn, contribute to your community, develop new skills and access educational support.
+        </p>
+    </div>
+</section>
+
+<main>
+    <section class="content-panel">
+
+        <div class="tabs" role="group" aria-label="Opportunity categories">
+            <button type="button" data-s="vol" aria-pressed="true"
+                    data-en="Volunteering"
+                    data-ne="स्वयंसेवा">
+                Volunteering
+            </button>
+
+            <button type="button" data-s="edu" aria-pressed="false"
+                    data-en="Education & Scholarship"
+                    data-ne="शिक्षा तथा छात्रवृत्ति">
+                Education & Scholarship
+            </button>
+        </div>
+
+        <div class="section-heading">
+            <h2 id="section-title">Volunteering Opportunities</h2>
+        </div>
+
+        <p class="intro" id="intro"></p>
+
+        <div class="search-box">
+            <input id="q" type="search"
+                   placeholder="Search opportunities..."
+                   data-en-placeholder="Search opportunities..."
+                   data-ne-placeholder="अवसरहरू खोज्नुहोस्..."
+                   aria-label="Search opportunities">
+        </div>
+
+        <div id="list">
+            <div class="state-message">
+                <strong>Loading opportunities...</strong>
+                Please wait.
+            </div>
+        </div>
+
+    </section>
+
+    <div class="project-note"
+         data-en="NAGARIK ONE is currently a student-developed project and has not yet been officially implemented."
+         data-ne="NAGARIK ONE हाल विद्यार्थीहरूद्वारा विकसित परियोजना हो र अझै आधिकारिक रूपमा कार्यान्वयन भएको छैन।">
+        NAGARIK ONE is currently a student-developed project and has not yet been officially implemented.
+    </div>
+</main>
+
+<footer>
+    <div class="footer-inner">
+        <div class="footer-top">
+            <div class="footer-brand">
+                <h3>NAGARIK ONE</h3>
+                <p data-en="Connecting citizens with public services, information and opportunities through one platform."
+                   data-ne="एकै प्लेटफर्ममार्फत नागरिकहरूलाई सार्वजनिक सेवा, सूचना र अवसरहरूसँग जोड्दै।">
+                    Connecting citizens with public services, information and opportunities through one platform.
+                </p>
+            </div>
+
+            <div>
+                <a href="index.html" class="footer-home"
+                   data-en="← Return to Homepage"
+                   data-ne="← गृहपृष्ठमा फर्कनुहोस्">
+                    ← Return to Homepage
+                </a>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <span>© 2026 NAGARIK ONE</span>
+            <span data-en="Information. Services. Citizens."
+                  data-ne="सूचना। सेवा। नागरिक।">
+                Information. Services. Citizens.
+            </span>
+        </div>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+
+<script>
+const $ = id => document.getElementById(id);
+
+let db;
+let all = [];
+let mine = [];
+let user = null;
+let section = "vol";
+let loading = false;
+let loadError = false;
+
+const volunteer = n =>
+    ["traffic", "green", "campus"].includes(n.category);
+
+const np = () => document.documentElement.lang === "ne";
+
+const t = (en, ne) => np() ? ne : en;
+
+const WORD = {
+    open: "खुला",
+    upcoming: "आउँदै",
+    closed: "बन्द",
+    pending: "विचाराधीन",
+    selected: "स्वीकृत",
+    not_selected: "अस्वीकृत"
+};
+
+function word(status) {
+    if (np()) return WORD[status] || status || "";
+    return ({
+        selected: "APPROVED",
+        not_selected: "REJECTED"
+    })[status] || (status || "").toUpperCase();
+}
+
+function title(n) {
+    return np() && n.title_np ? n.title_np : n.title;
+}
+
+function description(n) {
+    return np() && n.description_np
+        ? n.description_np
+        : n.description;
+}
+
+function make(tag, className, content, parent) {
+    const element = document.createElement(tag);
+
+    if (className) element.className = className;
+    if (content !== undefined && content !== null) {
+        element.textContent = String(content);
+    }
+
+    if (parent) parent.appendChild(element);
+
+    return element;
+}
+
+function updateLanguage() {
+    const ne = np();
+
+    document.querySelectorAll("[data-en]").forEach(element => {
+        element.textContent = ne
+            ? element.dataset.ne
+            : element.dataset.en;
+    });
+
+    document.querySelectorAll("[data-en-placeholder]").forEach(element => {
+        element.placeholder = ne
+            ? element.dataset.nePlaceholder
+            : element.dataset.enPlaceholder;
+    });
+
+    show();
+}
+
+function showState(titleText, message, retry = false) {
+    const list = $("list");
+    list.textContent = "";
+
+    const box = make("div", "state-message", "", list);
+    make("strong", "", titleText, box);
+    make("div", "", message, box);
+
+    if (retry) {
+        const button = make(
+            "button",
+            "retry-button",
+            t("Try Again", "फेरि प्रयास गर्नुहोस्"),
+            box
+        );
+
+        button.type = "button";
+        button.addEventListener("click", load);
+    }
+}
+
+function row(box, label, value) {
+    const r = make("div", "row", "", box);
+    make("b", "", label, r);
+    make("span", "", value, r);
+}
+
+function renderDetails(text, parent) {
+    const lines = String(text || "").split("\n").filter(x => x.trim());
+    const info = [];
+
+    lines.forEach(line => {
+        const match = line.match(
+            /^(Place|Date|Time|स्थान|मिति|समय):\s*(.+)$/i
+        );
+
+        if (match) {
+            info.push(match);
+        } else {
+            make("p", "card-description", line, parent);
+        }
+    });
+
+    if (info.length) {
+        const box = make("div", "rows", "", parent);
+
+        info.forEach(match => {
+            row(box, match[1], match[2]);
+        });
+    }
+}
+
+function renderPicture(n, parent) {
+    if (!n.image) return;
+
+    const details = make("details", "image-details", "", parent);
+
+    make(
+        "summary",
+        "",
+        t("View notice picture", "सूचनाको तस्बिर हेर्नुहोस्"),
+        details
+    );
+
+    const image = make("img", "", "", details);
+
+    image.src = n.image;
+    image.alt = title(n) || "Opportunity notice";
+    image.loading = "lazy";
+}
+
+function showApplicationStatus(application, parent) {
+    make(
+        "span",
+        "application-status",
+        t(
+            "✓ You have applied. Status: ",
+            "✓ तपाईंले आवेदन दिनुभएको छ। अवस्था: "
+        ) + word(application.result),
+        parent
+    );
+}
+
+function createApplicationForm(n, parent) {
+    if (!user) {
+        const button = make(
+            "button",
+            "go",
+            t("Apply Now", "आवेदन दिनुहोस्"),
+            parent
+        );
+
+        button.type = "button";
+
+        button.addEventListener("click", async () => {
+            const message = t(
+                "Please log in before applying.",
+                "आवेदन दिनुअघि लगइन गर्नुहोस्।"
+            );
+
+            const confirmed = typeof siteConfirm === "function"
+                ? await siteConfirm(message)
+                : confirm(message);
+
+            if (confirmed) {
+                location.href = "login.html";
+            }
+        });
+
+        return;
+    }
+
+    const existing = mine.find(m => m.opp_id === n.id);
+
+    if (existing) {
+        showApplicationStatus(existing, parent);
+        return;
+    }
+
+    const button = make(
+        "button",
+        "go",
+        t("Apply Now", "आवेदन दिनुहोस्"),
+        parent
+    );
+
+    button.type = "button";
+
+    const form = make("form", "application-form", "", parent);
+    form.hidden = true;
+
+    const fields = [
+        {
+            name: "full_name",
+            type: "text",
+            label: t("Full Name", "पूरा नाम"),
+            required: true
+        },
+        {
+            name: "phone",
+            type: "tel",
+            label: t("Phone Number", "फोन नम्बर"),
+            required: true
+        },
+        {
+            name: "message",
+            type: "textarea",
+            label: t("Message (Optional)", "सन्देश (ऐच्छिक)"),
+            required: false
+        }
+    ];
+
+    fields.forEach(field => {
+        make("label", "", field.label, form);
+
+        const input = make(
+            field.type === "textarea" ? "textarea" : "input",
+            "",
+            "",
+            form
+        );
+
+        input.name = field.name;
+
+        if (field.type !== "textarea") {
+            input.type = field.type;
+        }
+
+        input.required = field.required;
+    });
+
+    const submit = make(
+        "button",
+        "go",
+        t("Submit Application", "आवेदन पठाउनुहोस्"),
+        form
+    );
+
+    submit.type = "submit";
+
+    button.addEventListener("click", () => {
+        form.hidden = !form.hidden;
+
+        button.textContent = form.hidden
+            ? t("Apply Now", "आवेदन दिनुहोस्")
+            : t("Close Form", "फारम बन्द गर्नुहोस्");
+    });
+
+    form.addEventListener("submit", async event => {
+        event.preventDefault();
+
+        submit.disabled = true;
+
+        const values = Object.fromEntries(new FormData(form));
+
+        try {
+            const { error } = await db
+                .from("applications")
+                .insert({
+                    opp_id: n.id,
+                    ...values
+                });
+
+            if (error) throw error;
+
+            alert(t(
+                "Application sent to the admin.",
+                "आवेदन प्रशासकलाई पठाइयो।"
+            ));
+
+            await load();
+
+        } catch (error) {
+            console.error("Application submission error:", error);
+
+            alert(t(
+                "Could not submit your application. Please try again.",
+                "आवेदन पठाउन सकिएन। कृपया फेरि प्रयास गर्नुहोस्।"
+            ));
+
+            submit.disabled = false;
+        }
+    });
+}
+
+function show() {
+    document.querySelectorAll(".tabs button").forEach(button => {
+        button.setAttribute(
+            "aria-pressed",
+            button.dataset.s === section ? "true" : "false"
+        );
+    });
+
+    $("section-title").textContent = section === "vol"
+        ? t("Volunteering Opportunities", "स्वयंसेवाका अवसरहरू")
+        : t("Education & Scholarship", "शिक्षा तथा छात्रवृत्ति");
+
+    $("intro").textContent = section === "vol"
+        ? t(
+            "Serve your community. Choose a drive and make a difference.",
+            "आफ्नो समुदायको सेवा गर्नुहोस्। एउटा अभियान रोज्नुहोस् र परिवर्तन ल्याउनुहोस्।"
+        )
+        : t(
+            "Explore education programmes, scholarships and learning opportunities.",
+            "शैक्षिक कार्यक्रम, छात्रवृत्ति र सिक्ने अवसरहरू खोज्नुहोस्।"
+        );
+
+    if (loading) {
+        showState(
+            t("Loading opportunities...", "अवसरहरू लोड हुँदैछन्..."),
+            t("Please wait.", "कृपया पर्खनुहोस्।")
+        );
+        return;
+    }
+
+    if (loadError) {
+        showState(
+            t("Unable to load opportunities", "अवसरहरू लोड गर्न सकिएन"),
+            t(
+                "Please check your connection and try again.",
+                "कृपया आफ्नो इन्टरनेट जडान जाँच गरी फेरि प्रयास गर्नुहोस्।"
+            ),
+            true
+        );
+        return;
+    }
+
+    const list = $("list");
+    list.textContent = "";
+
+    const keyword = $("q").value.trim().toLocaleLowerCase();
+
+    const found = all
+        .filter(n => volunteer(n) === (section === "vol"))
+        .filter(n => {
+            const searchable = [
+                n.title,
+                n.title_np,
+                n.description,
+                n.description_np,
+                n.location,
+                n.category,
+                n.deadline
+            ].map(value => String(value ?? ""))
+             .join(" ")
+             .toLocaleLowerCase();
+
+            return searchable.includes(keyword);
+        })
+        .sort((a, b) =>
+            Number(!!b.permanent) - Number(!!a.permanent) ||
+            Number(b.status === "open") - Number(a.status === "open") ||
+            Number(b.id) - Number(a.id)
+        );
+
+    if (!found.length) {
+        showState(
+            t("No opportunities found", "कुनै अवसर फेला परेन"),
+            t(
+                all.length
+                    ? "Try another search or select another section."
+                    : "There are currently no published opportunities.",
+                all.length
+                    ? "अर्को शब्द प्रयोग गर्नुहोस् वा अर्को खण्ड छान्नुहोस्।"
+                    : "हाल कुनै अवसर प्रकाशित गरिएको छैन।"
+            )
+        );
+        return;
+    }
+
+    found.forEach(n => {
+        const card = make("article", n.permanent ? "pin" : "", "", list);
+
+        const tags = make("div", "card-tags", "", card);
+
+        make(
+            "span",
+            "tag " + (n.status || ""),
+            word(n.status),
+            tags
+        );
+
+        if (n.permanent) {
+            make(
+                "span",
+                "tag pinned",
+                t("ALWAYS OPEN", "सधैं खुला"),
+                tags
+            );
+        }
+
+        make("h3", "", title(n) || t("Untitled Opportunity", "शीर्षक नभएको अवसर"), card);
+
+        const meta = [
+            n.deadline && t("Deadline: ", "अन्तिम मिति: ") + n.deadline,
+            n.location
+        ].filter(Boolean).join(" · ");
+
+        if (meta) {
+            make("div", "card-meta", meta, card);
+        }
+
+        renderDetails(description(n), card);
+
+        renderPicture(n, card);
+
+        if (n.status !== "closed") {
+            createApplicationForm(n, card);
+        }
+    });
+}
+
+async function load() {
+    if (!db) return;
+
+    loading = true;
+    loadError = false;
+    show();
+
+    try {
+        const { data: sessionData, error: sessionError } =
+            await db.auth.getSession();
+
+        if (sessionError) throw sessionError;
+
+        user = sessionData.session?.user || null;
+
+        const { data: opportunities, error: opportunityError } = await db
+            .from("opportunities")
+            .select()
+            .order("id", { ascending: false });
+
+        if (opportunityError) throw opportunityError;
+
+        all = opportunities || [];
+
+        mine = [];
+
+        if (user) {
+            const { data: applications, error: applicationError } = await db
+                .from("applications")
+                .select()
+                .eq("user_id", user.id);
+
+            if (applicationError) throw applicationError;
+
+            mine = applications || [];
+        }
+
+    } catch (error) {
+        console.error("Opportunity loading error:", error);
+        loadError = true;
+
+    } finally {
+        loading = false;
+        show();
+    }
+}
+
+/* TAB SWITCHING */
+
+document.querySelectorAll(".tabs button").forEach(button => {
+    button.addEventListener("click", () => {
+        section = button.dataset.s;
+        $("q").value = "";
+        show();
+    });
+});
+
+/* SEARCH */
+
+$("q").addEventListener("input", show);
+
+/* LANGUAGE CHANGES */
+
+const languageObserver = new MutationObserver(() => {
+    updateLanguage();
+});
+
+languageObserver.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["lang"]
+});
+
+/* INITIALIZE */
+
+try {
+    if (
+        typeof supabase === "undefined" ||
+        typeof SUPABASE_URL === "undefined" ||
+        typeof SUPABASE_KEY === "undefined"
+    ) {
+        throw new Error("Supabase configuration is missing.");
+    }
+
+    db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    updateLanguage();
+    load();
+
+} catch (error) {
+    console.error("Opportunity service setup error:", error);
+
+    loadError = true;
+    show();
+}
+</script>
+
+</body>
+</html>
