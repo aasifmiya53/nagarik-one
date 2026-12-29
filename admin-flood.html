@@ -37,8 +37,6 @@ body {
 
 [hidden] { display: none !important; }
 
-/* SIDEBAR */
-
 .sidebar {
     width: 250px;
     height: 100vh;
@@ -123,8 +121,6 @@ body {
     margin-right: 7px;
 }
 
-/* MAIN AREA */
-
 .main-area {
     margin-left: 250px;
     min-height: 100vh;
@@ -171,8 +167,6 @@ body {
     padding: 30px 35px;
 }
 
-/* WELCOME */
-
 .welcome { margin-bottom: 27px; }
 
 .welcome h1 {
@@ -186,8 +180,6 @@ body {
     margin: 0;
     font-size: 14px;
 }
-
-/* STATISTICS */
 
 .stats-grid {
     display: grid;
@@ -228,8 +220,6 @@ body {
     margin: 0;
 }
 
-/* SECTIONS */
-
 .section {
     background: white;
     border: 1px solid var(--border);
@@ -259,8 +249,6 @@ body {
     margin: 6px 0 0;
 }
 
-/* FILTERS */
-
 .filters {
     display: grid;
     grid-template-columns: 2fr 1fr;
@@ -283,8 +271,6 @@ input:focus, select:focus {
     border-color: var(--teal);
     box-shadow: 0 0 0 3px rgba(21,155,155,.1);
 }
-
-/* PLEDGE CARDS */
 
 #list {
     display: grid;
@@ -373,8 +359,6 @@ input:focus, select:focus {
 
 .status-select { font-weight: 600; }
 
-/* STATUS COLORS */
-
 .status-select.pending {
     color: #9b6900;
     background: #fff8e7;
@@ -394,8 +378,6 @@ input:focus, select:focus {
     color: #b42335;
     background: #fff0f1;
 }
-
-/* DELETE BUTTON */
 
 .delete-btn {
     width: 100%;
@@ -421,8 +403,6 @@ input:focus, select:focus {
     cursor: wait;
 }
 
-/* EMPTY AND ERROR STATES */
-
 .empty-state {
     grid-column: 1 / -1;
     text-align: center;
@@ -433,8 +413,6 @@ input:focus, select:focus {
     border-radius: 10px;
     font-size: 13px;
 }
-
-/* RESPONSIVE */
 
 @media (max-width: 1150px) {
     .stats-grid { grid-template-columns: repeat(2, 1fr); }
@@ -465,9 +443,7 @@ input:focus, select:focus {
     }
 
     .main-area { margin-left: 0; }
-
     .topbar { padding: 0 18px; }
-
     .content { padding: 22px 16px; }
 }
 
@@ -602,6 +578,9 @@ input:focus, select:focus {
 </div>
 
 <script>
+"use strict";
+
+/* DATABASE CONNECTION */
 
 const db = supabase.createClient(
     SUPABASE_URL,
@@ -625,6 +604,34 @@ function el(tag, parent, text) {
     parent.append(element);
 
     return element;
+}
+
+/* EMPTY / ERROR MESSAGE */
+
+function showMessage(message) {
+
+    const list = $("list");
+    list.textContent = "";
+
+    const box = el("div", list, message);
+    box.className = "empty-state";
+
+}
+
+/* CONFIRMATION */
+
+async function confirmDelete(message) {
+
+    if (typeof window.siteConfirm === "function") {
+        try {
+            return Boolean(await window.siteConfirm(message));
+        } catch (error) {
+            console.error("siteConfirm error:", error);
+        }
+    }
+
+    return window.confirm(message);
+
 }
 
 /* UPDATE STATISTICS */
@@ -673,7 +680,6 @@ function statusClass(status) {
 function renderMaterials() {
 
     const list = $("list");
-
     list.textContent = "";
 
     const search = $("search").value.trim().toLowerCase();
@@ -786,28 +792,44 @@ function renderMaterials() {
 
             select.disabled = true;
 
-            const result = await db
-                .from("flood_materials")
-                .update({ status: newStatus })
-                .eq("id", x.id);
+            try {
 
-            if (result.error) {
+                const result = await db
+                    .from("flood_materials")
+                    .update({ status: newStatus })
+                    .eq("id", x.id)
+                    .select("id");
 
-                alert(result.error.message);
+                if (result.error) {
+                    throw result.error;
+                }
+
+                if (!result.data || result.data.length === 0) {
+                    throw new Error(
+                        "Status was not updated. Check your Supabase UPDATE permissions."
+                    );
+                }
+
+                x.status = newStatus;
+
+                select.className =
+                    "status-select " + statusClass(newStatus);
+
+                updateStats();
+
+            } catch (error) {
+
+                console.error("Status update error:", error);
+
+                alert("Unable to update status: " + error.message);
+
                 select.value = previousStatus;
+                select.className =
+                    "status-select " + statusClass(previousStatus);
+
+            } finally {
                 select.disabled = false;
-                return;
-
             }
-
-            x.status = newStatus;
-
-            select.className =
-                "status-select " + statusClass(newStatus);
-
-            select.disabled = false;
-
-            updateStats();
 
         };
 
@@ -824,7 +846,7 @@ function renderMaterials() {
 
         deleteBtn.onclick = async () => {
 
-            const confirmed = await siteConfirm(
+            const confirmed = await confirmDelete(
                 "Are you sure you want to permanently delete this material pledge?"
             );
 
@@ -833,42 +855,43 @@ function renderMaterials() {
             deleteBtn.disabled = true;
             deleteBtn.textContent = "Deleting...";
 
-            const result = await db
-                .from("flood_materials")
-                .delete()
-                .eq("id", x.id)
-                .select();
+            try {
 
-            if (result.error) {
+                const result = await db
+                    .from("flood_materials")
+                    .delete()
+                    .eq("id", x.id)
+                    .select("id");
 
-                alert(result.error.message);
+                if (result.error) {
+                    throw result.error;
+                }
 
-                deleteBtn.disabled = false;
-                deleteBtn.textContent = "🗑 Delete Pledge";
+                if (!result.data || result.data.length === 0) {
+                    throw new Error(
+                        "No record was deleted. Check your Supabase DELETE and SELECT permissions."
+                    );
+                }
 
-                return;
+                materials = materials.filter(
+                    item => String(item.id) !== String(x.id)
+                );
 
-            }
+                updateStats();
+                renderMaterials();
 
-            if (!result.data || result.data.length === 0) {
+            } catch (error) {
+
+                console.error("Delete error:", error);
 
                 alert(
-                    "Pledge was not deleted. Check your Supabase DELETE permissions."
+                    "Unable to delete pledge: " + error.message
                 );
 
                 deleteBtn.disabled = false;
                 deleteBtn.textContent = "🗑 Delete Pledge";
 
-                return;
-
             }
-
-            materials = materials.filter(
-                item => item.id !== x.id
-            );
-
-            updateStats();
-            renderMaterials();
 
         };
 
@@ -880,28 +903,36 @@ function renderMaterials() {
 
 async function load() {
 
-    $("list").textContent = "Loading material pledges...";
+    showMessage("Loading material pledges...");
 
-    const result = await db
-        .from("flood_materials")
-        .select()
-        .order("id", { ascending: false });
+    try {
 
-    if (result.error) {
+        const result = await db
+            .from("flood_materials")
+            .select()
+            .order("id", { ascending: false });
 
-        $("list").textContent = "";
+        if (result.error) {
+            throw result.error;
+        }
 
-        const error = el("div", $("list"));
-        error.className = "empty-state";
-        error.textContent = result.error.message;
+        materials = result.data || [];
 
-        return;
+        updateStats();
+        renderMaterials();
+
+    } catch (error) {
+
+        console.error("Loading error:", error);
+
+        materials = [];
+        updateStats();
+
+        showMessage(
+            "Unable to load material pledges: " + error.message
+        );
+
     }
-
-    materials = result.data || [];
-
-    updateStats();
-    renderMaterials();
 
 }
 
