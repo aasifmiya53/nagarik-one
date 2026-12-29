@@ -1039,3 +1039,60 @@ textarea:disabled {
         margin-left: 0;
     }
 }
+
+/* ======================================
+   PRIORITY POLL OPEN / CLOSE BUTTONS
+====================================== */
+
+.poll-admin-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.poll-admin-buttons .poll-open-btn {
+    background: #087c54;
+    color: #ffffff;
+}
+
+.poll-admin-buttons .poll-close-btn {
+    background: #b42318;
+    color: #ffffff;
+}
+
+.poll-admin-buttons #refreshPriorityPoll {
+    background: #173b5d;
+    color: #ffffff;
+}
+
+.poll-admin-buttons button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+}
+.poll-admin-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.poll-admin-buttons .poll-open-btn {
+    background: #087c54;
+    color: #ffffff;
+}
+
+.poll-admin-buttons .poll-close-btn {
+    background: #b42318;
+    color: #ffffff;
+}
+
+.poll-admin-buttons #refreshPriorityPoll {
+    background: #173b5d;
+    color: #ffffff;
+}
+
+.poll-admin-buttons button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+}
