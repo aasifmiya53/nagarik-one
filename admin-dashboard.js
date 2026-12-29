@@ -6,7 +6,24 @@
 document.addEventListener("DOMContentLoaded", async function () {
 
     // ======================================
-    // GET HTML ELEMENTS
+    // COMMON HELPERS
+    // ======================================
+
+    async function confirmAction(message) {
+        if (typeof window.siteConfirm === "function") {
+            return await window.siteConfirm(message);
+        }
+
+        return window.confirm(message);
+    }
+
+    function showError(message, error) {
+        console.error(message, error);
+        alert(message + (error?.message ? "\n" + error.message : ""));
+    }
+
+    // ======================================
+    // COMPLAINT ELEMENTS AND STATE
     // ======================================
 
     const filterButtons = document.querySelectorAll(".filter-btn");
@@ -27,10 +44,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     // ======================================
 
     function clearMediaURLs() {
-        mediaURLs.forEach(function (url) {
-            URL.revokeObjectURL(url);
-        });
-
+        mediaURLs.forEach(url => URL.revokeObjectURL(url));
         mediaURLs = [];
     }
 
@@ -46,7 +60,7 @@ document.addEventListener("DOMContentLoaded", async function () {
             displayComplaints(currentStatus);
 
         } catch (error) {
-            console.error("Could not load complaints:", error);
+            showError("Could not load complaints:", error);
 
             if (complaintList) {
                 complaintList.textContent =
@@ -56,11 +70,397 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
 
     // ======================================
-    // DISPLAY CONTENT REPORTS
+    // UPDATE DASHBOARD COUNTS
+    // ======================================
+
+    function updateCounts() {
+        if (pendingCount) {
+            pendingCount.textContent =
+                complaints.filter(c => c.status === "pending").length;
+        }
+
+        if (approvedCount) {
+            approvedCount.textContent =
+                complaints.filter(c => c.status === "approved").length;
+        }
+
+        if (rejectedCount) {
+            rejectedCount.textContent =
+                complaints.filter(c => c.status === "rejected").length;
+        }
+    }
+
+    // ======================================
+    // FORMAT DATE
+    // ======================================
+
+    function formatSubmissionDate(value) {
+        if (!value) return "Date and time unavailable";
+
+        const date = new Date(value);
+
+        return Number.isNaN(date.getTime())
+            ? "Date and time unavailable"
+            : date.toLocaleString();
+    }
+
+    // ======================================
+    // UPDATE COMPLAINT FIELD
+    // ======================================
+
+    async function updateComplaintField(complaintId, field, newValue) {
+        const allComplaints = await getAllComplaints();
+
+        const latestComplaint = allComplaints.find(
+            item => Number(item.id) === Number(complaintId)
+        );
+
+        if (!latestComplaint) {
+            throw new Error("Complaint not found.");
+        }
+
+        await updateComplaint({
+            ...latestComplaint,
+            [field]: newValue
+        });
+
+        const refreshed = await getAllComplaints();
+
+        const savedComplaint = refreshed.find(
+            item => Number(item.id) === Number(complaintId)
+        );
+
+        if (!savedComplaint) {
+            throw new Error("Updated complaint could not be found.");
+        }
+
+        return savedComplaint;
+    }
+
+    // ======================================
+    // DISPLAY COMPLAINT MEDIA
+    // ======================================
+
+    function displayComplaintMedia(complaint, card) {
+        const mediaBlob = complaint.mediaBlob;
+
+        if (
+            !mediaBlob ||
+            typeof mediaBlob.size !== "number" ||
+            mediaBlob.size <= 0
+        ) {
+            const message = document.createElement("p");
+            message.textContent = "No valid uploaded media is available.";
+            card.appendChild(message);
+            return;
+        }
+
+        const mediaType = complaint.mediaType || mediaBlob.type || "";
+        const mediaURL = URL.createObjectURL(mediaBlob);
+
+        mediaURLs.push(mediaURL);
+
+        if (mediaType.startsWith("image/")) {
+            const image = document.createElement("img");
+
+            image.src = mediaURL;
+            image.alt = "Complaint evidence";
+            image.className = "complaint-media";
+
+            image.onerror = function () {
+                image.alt = "Image could not be displayed";
+            };
+
+            card.appendChild(image);
+
+        } else if (mediaType.startsWith("video/")) {
+            const video = document.createElement("video");
+
+            video.src = mediaURL;
+            video.controls = true;
+            video.className = "complaint-media";
+
+            card.appendChild(video);
+
+        } else {
+            URL.revokeObjectURL(mediaURL);
+            mediaURLs = mediaURLs.filter(url => url !== mediaURL);
+
+            const message = document.createElement("p");
+            message.textContent =
+                "Uploaded media format could not be identified.";
+
+            card.appendChild(message);
+        }
+    }
+
+    // ======================================
+    // DELETE COMPLAINT
+    // ======================================
+
+    async function deleteComplaintFromDashboard(complaint, button) {
+        if (!await confirmAction(
+            "Are you sure you want to permanently delete this complaint?"
+        )) return;
+
+        button.disabled = true;
+
+        try {
+            await deleteComplaint(complaint.id);
+
+            await loadComplaints();
+
+            alert("Complaint deleted successfully.");
+
+        } catch (error) {
+            showError("Could not delete complaint:", error);
+            button.disabled = false;
+        }
+    }
+
+    // ======================================
+    // DISPLAY COMPLAINTS
+    // ======================================
+
+    function displayComplaints(status) {
+        if (!complaintList) return;
+
+        clearMediaURLs();
+        complaintList.innerHTML = "";
+
+        let selectedComplaints = complaints.filter(
+            complaint => complaint.status === status
+        );
+
+        if (searchText) {
+            selectedComplaints = selectedComplaints.filter(complaint => {
+                const title = (complaint.title || "").toLowerCase();
+                const description =
+                    (complaint.description || "").toLowerCase();
+
+                const ward = String(complaint.ward || "").toLowerCase();
+
+                return (
+                    title.includes(searchText) ||
+                    description.includes(searchText) ||
+                    ward.includes(searchText) ||
+                    ("ward " + ward).includes(searchText)
+                );
+            });
+        }
+
+        if (selectedComplaints.length === 0) {
+            const message = document.createElement("p");
+
+            message.className = "empty-message";
+            message.textContent =
+                "No matching " + status + " complaints found.";
+
+            complaintList.appendChild(message);
+            return;
+        }
+
+        selectedComplaints.forEach(complaint => {
+            const card = document.createElement("div");
+            card.className = "complaint-card";
+
+            const title = document.createElement("h3");
+            title.textContent = complaint.title || "Untitled Report";
+
+            const ward = document.createElement("p");
+            ward.textContent = "Ward: " + (complaint.ward || "N/A");
+
+            const description = document.createElement("p");
+            description.textContent = complaint.description || "";
+
+            const date = document.createElement("p");
+            date.textContent =
+                "Submitted: " + formatSubmissionDate(complaint.submittedAt);
+
+            const statusText = document.createElement("p");
+            statusText.textContent = "Status: " + complaint.status;
+
+            card.append(title, ward, description, date, statusText);
+
+            displayComplaintMedia(complaint, card);
+
+            // WORK PROGRESS CONTROLS
+
+            if (complaint.status === "approved") {
+                const label = document.createElement("label");
+
+                label.textContent = "Update Work Progress:";
+                label.htmlFor = "work-status-" + complaint.id;
+
+                const select = document.createElement("select");
+
+                select.className = "work-status-select";
+                select.id = "work-status-" + complaint.id;
+
+                const workStatuses = [
+                    "Submitted",
+                    "Under Review",
+                    "In Progress",
+                    "Completed",
+                    "Citizen Review"
+                ];
+
+                workStatuses.forEach(workStatus => {
+                    const option = document.createElement("option");
+
+                    option.value = workStatus;
+                    option.textContent = workStatus;
+                    option.selected =
+                        (complaint.workStatus || "Submitted") === workStatus;
+
+                    select.appendChild(option);
+                });
+
+                const saveButton = document.createElement("button");
+
+                saveButton.type = "button";
+                saveButton.textContent = "Save Work Status";
+                saveButton.className = "approve-btn";
+
+                saveButton.addEventListener("click", async function () {
+                    saveButton.disabled = true;
+
+                    try {
+                        await updateComplaintField(
+                            complaint.id,
+                            "workStatus",
+                            select.value
+                        );
+
+                        await loadComplaints();
+
+                        alert("Work progress updated successfully.");
+
+                    } catch (error) {
+                        showError("Could not update work progress:", error);
+                        saveButton.disabled = false;
+                    }
+                });
+
+                card.append(label, select, saveButton);
+            }
+
+            // PENDING COMPLAINT ACTIONS
+
+            if (complaint.status === "pending") {
+                const actions = document.createElement("div");
+                actions.className = "complaint-actions";
+
+                const approveButton = document.createElement("button");
+
+                approveButton.type = "button";
+                approveButton.className = "approve-btn";
+                approveButton.textContent = "Approve";
+
+                approveButton.addEventListener("click", function () {
+                    changeStatus(complaint, "approved");
+                });
+
+                const rejectButton = document.createElement("button");
+
+                rejectButton.type = "button";
+                rejectButton.className = "reject-btn";
+                rejectButton.textContent = "Reject";
+
+                rejectButton.addEventListener("click", function () {
+                    changeStatus(complaint, "rejected");
+                });
+
+                const changesButton = document.createElement("button");
+
+                changesButton.type = "button";
+                changesButton.className = "changes-btn";
+                changesButton.textContent = "Request Changes";
+
+                changesButton.addEventListener("click", function () {
+                    alert(
+                        "Changes requested. This demo does not yet send a message to the citizen."
+                    );
+                });
+
+                actions.append(
+                    approveButton,
+                    rejectButton,
+                    changesButton
+                );
+
+                card.appendChild(actions);
+            }
+
+            // DELETE BUTTON
+
+            const deleteButton = document.createElement("button");
+
+            deleteButton.type = "button";
+            deleteButton.textContent = "Delete Complaint";
+            deleteButton.className = "delete-project-btn";
+
+            deleteButton.addEventListener("click", function () {
+                deleteComplaintFromDashboard(complaint, deleteButton);
+            });
+
+            card.appendChild(deleteButton);
+            complaintList.appendChild(card);
+        });
+    }
+
+    // ======================================
+    // CHANGE COMPLAINT STATUS
+    // ======================================
+
+    async function changeStatus(complaint, newStatus) {
+        try {
+            await updateComplaintField(
+                complaint.id,
+                "status",
+                newStatus
+            );
+
+            await loadComplaints();
+
+            alert("Complaint status updated to " + newStatus + ".");
+
+        } catch (error) {
+            showError("Could not update the complaint:", error);
+        }
+    }
+
+    // ======================================
+    // COMPLAINT SEARCH
+    // ======================================
+
+    if (complaintSearch) {
+        complaintSearch.addEventListener("input", function () {
+            searchText = this.value.trim().toLowerCase();
+            displayComplaints(currentStatus);
+        });
+    }
+
+    // ======================================
+    // COMPLAINT FILTER BUTTONS
+    // ======================================
+
+    filterButtons.forEach(button => {
+        button.addEventListener("click", function () {
+            filterButtons.forEach(btn => btn.classList.remove("active"));
+
+            this.classList.add("active");
+            currentStatus = this.dataset.status;
+
+            displayComplaints(currentStatus);
+        });
+    });
+
+    // ======================================
+    // CONTENT REPORT MANAGEMENT
     // ======================================
 
     async function displayContentReports() {
-
         const reportList =
             document.getElementById("contentReportList");
 
@@ -73,12 +473,10 @@ document.addEventListener("DOMContentLoaded", async function () {
 
             let totalReports = 0;
 
-            allComplaints.forEach(function (complaint) {
-
+            allComplaints.forEach(complaint => {
                 const reports = complaint.contentReports || [];
 
-                reports.forEach(function (report, index) {
-
+                reports.forEach((report, index) => {
                     totalReports++;
 
                     const card = document.createElement("div");
@@ -106,15 +504,23 @@ document.addEventListener("DOMContentLoaded", async function () {
 
                     date.textContent =
                         "Submitted: " +
-                        (Number.isNaN(submittedDate.getTime())
-                            ? "Date unavailable"
-                            : submittedDate.toLocaleString());
+                        (
+                            Number.isNaN(submittedDate.getTime())
+                                ? "Date unavailable"
+                                : submittedDate.toLocaleString()
+                        );
 
                     card.append(title, reason, details, status, date);
 
-                    if (report.status === "pending") {
+                    // CASE-INSENSITIVE STATUS CHECK
 
+                    const isPending =
+                        String(report.status || "pending").toLowerCase() ===
+                        "pending";
+
+                    if (isPending) {
                         const actions = document.createElement("div");
+
                         actions.className = "content-report-actions";
 
                         const reviewedButton =
@@ -126,8 +532,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                         reviewedButton.addEventListener(
                             "click",
                             async function () {
-
-                                if (!await window.siteConfirm(
+                                if (!await confirmAction(
                                     "Mark this report as reviewed?"
                                 )) return;
 
@@ -143,11 +548,9 @@ document.addEventListener("DOMContentLoaded", async function () {
                                     await displayContentReports();
 
                                 } catch (error) {
-                                    console.error(error);
-
-                                    alert(
-                                        "Could not update the report: " +
-                                        error.message
+                                    showError(
+                                        "Could not update the report:",
+                                        error
                                     );
 
                                     reviewedButton.disabled = false;
@@ -164,8 +567,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                         dismissButton.addEventListener(
                             "click",
                             async function () {
-
-                                if (!await window.siteConfirm(
+                                if (!await confirmAction(
                                     "Are you sure you want to dismiss this report?"
                                 )) return;
 
@@ -181,11 +583,9 @@ document.addEventListener("DOMContentLoaded", async function () {
                                     await displayContentReports();
 
                                 } catch (error) {
-                                    console.error(error);
-
-                                    alert(
-                                        "Could not dismiss the report: " +
-                                        error.message
+                                    showError(
+                                        "Could not dismiss the report:",
+                                        error
                                     );
 
                                     dismissButton.disabled = false;
@@ -197,8 +597,45 @@ document.addEventListener("DOMContentLoaded", async function () {
                         card.appendChild(actions);
                     }
 
-                    addDelete(card,'report',complaint,index);
-            reportList.appendChild(card);
+                    // DELETE REPORT
+
+                    const deleteReportButton =
+                        document.createElement("button");
+
+                    deleteReportButton.type = "button";
+                    deleteReportButton.textContent = "Delete Report";
+                    deleteReportButton.className = "delete-project-btn";
+
+                    deleteReportButton.addEventListener(
+                        "click",
+                        async function () {
+                            if (!await confirmAction(
+                                "Permanently delete this content report?"
+                            )) return;
+
+                            deleteReportButton.disabled = true;
+
+                            try {
+                                await deleteContentReport(
+                                    complaint.id,
+                                    index
+                                );
+
+                                await displayContentReports();
+
+                            } catch (error) {
+                                showError(
+                                    "Could not delete the report:",
+                                    error
+                                );
+
+                                deleteReportButton.disabled = false;
+                            }
+                        }
+                    );
+
+                    card.appendChild(deleteReportButton);
+                    reportList.appendChild(card);
                 });
             });
 
@@ -208,470 +645,12 @@ document.addEventListener("DOMContentLoaded", async function () {
             }
 
         } catch (error) {
-            console.error("Could not load content reports:", error);
+            showError("Could not load content reports:", error);
 
             reportList.textContent =
-                "Unable to load content reports.";
+                "Unable to load content reports: " + error.message;
         }
     }
-
-    // ======================================
-    // UPDATE DASHBOARD COUNTS
-    // ======================================
-
-    function updateCounts() {
-
-        if (pendingCount) {
-            pendingCount.textContent =
-                complaints.filter(c => c.status === "pending").length;
-        }
-
-        if (approvedCount) {
-            approvedCount.textContent =
-                complaints.filter(c => c.status === "approved").length;
-        }
-
-        if (rejectedCount) {
-            rejectedCount.textContent =
-                complaints.filter(c => c.status === "rejected").length;
-        }
-    }
-
-    // ======================================
-    // FORMAT SUBMISSION DATE
-    // ======================================
-
-    function formatSubmissionDate(dateValue) {
-
-        if (!dateValue) return "Date and time unavailable";
-
-        const date = new Date(dateValue);
-
-        if (Number.isNaN(date.getTime())) {
-            return "Date and time unavailable";
-        }
-
-        return date.toLocaleString();
-    }
-
-    // ======================================
-    // UPDATE COMPLAINT FIELD
-    // ======================================
-
-    async function updateComplaintField(complaintId, field, newValue) {
-
-        const allComplaints = await getAllComplaints();
-
-        const latestComplaint = allComplaints.find(function (item) {
-            return item.id === complaintId;
-        });
-
-        if (!latestComplaint) {
-            throw new Error("Complaint not found.");
-        }
-
-        const updatedComplaint = {
-            ...latestComplaint,
-            [field]: newValue
-        };
-
-        await updateComplaint(updatedComplaint);
-
-        const refreshedComplaints = await getAllComplaints();
-
-        const savedComplaint = refreshedComplaints.find(function (item) {
-            return item.id === complaintId;
-        });
-
-        if (!savedComplaint) {
-            throw new Error("Updated complaint could not be found.");
-        }
-
-        if (
-            latestComplaint.mediaBlob &&
-            latestComplaint.mediaBlob.size > 0 &&
-            (
-                !savedComplaint.mediaBlob ||
-                savedComplaint.mediaBlob.size !== latestComplaint.mediaBlob.size
-            )
-        ) {
-            throw new Error(
-                "The uploaded media was not preserved during the update."
-            );
-        }
-
-        return savedComplaint;
-    }
-
-    // ======================================
-    // DISPLAY COMPLAINT MEDIA
-    // ======================================
-
-    function displayComplaintMedia(complaint, complaintCard) {
-
-        const mediaBlob = complaint.mediaBlob;
-
-        if (
-            !mediaBlob ||
-            typeof mediaBlob.size !== "number" ||
-            mediaBlob.size <= 0
-        ) {
-            const message = document.createElement("p");
-
-            message.textContent =
-                "No valid uploaded media is available.";
-
-            complaintCard.appendChild(message);
-            return;
-        }
-
-        const mediaType =
-            complaint.mediaType || mediaBlob.type || "";
-
-        const mediaURL = URL.createObjectURL(mediaBlob);
-
-        mediaURLs.push(mediaURL);
-
-        if (mediaType.startsWith("image/")) {
-
-            const image = document.createElement("img");
-
-            image.src = mediaURL;
-            image.alt = "Complaint evidence";
-            image.className = "complaint-media";
-
-            image.onerror = function () {
-                image.alt = "Image could not be displayed";
-            };
-
-            complaintCard.appendChild(image);
-
-        } else if (mediaType.startsWith("video/")) {
-
-            const video = document.createElement("video");
-
-            video.src = mediaURL;
-            video.controls = true;
-            video.className = "complaint-media";
-
-            complaintCard.appendChild(video);
-
-        } else {
-
-            URL.revokeObjectURL(mediaURL);
-
-            mediaURLs = mediaURLs.filter(url => url !== mediaURL);
-
-            const message = document.createElement("p");
-
-            message.textContent =
-                "Uploaded media format could not be identified.";
-
-            complaintCard.appendChild(message);
-        }
-    }
-
-    // ======================================
-    // DISPLAY COMPLAINTS
-    // ======================================
-
-    function displayComplaints(status) {
-
-        if (!complaintList) return;
-
-        clearMediaURLs();
-
-        complaintList.innerHTML = "";
-
-        let selectedComplaints = complaints.filter(
-            complaint => complaint.status === status
-        );
-
-        if (searchText) {
-
-            selectedComplaints = selectedComplaints.filter(
-                function (complaint) {
-
-                    const title =
-                        (complaint.title || "").toLowerCase();
-
-                    const description =
-                        (complaint.description || "").toLowerCase();
-
-                    const ward =
-                        String(complaint.ward || "").toLowerCase();
-
-                    return (
-                        title.includes(searchText) ||
-                        description.includes(searchText) ||
-                        ward.includes(searchText) ||
-                        ("ward " + ward).includes(searchText)
-                    );
-                }
-            );
-        }
-
-        if (selectedComplaints.length === 0) {
-
-            const emptyMessage = document.createElement("p");
-
-            emptyMessage.className = "empty-message";
-
-            emptyMessage.textContent =
-                "No matching " + status + " complaints found.";
-
-            complaintList.appendChild(emptyMessage);
-
-            return;
-        }
-
-        selectedComplaints.forEach(function (complaint) {
-
-            const complaintCard = document.createElement("div");
-            complaintCard.className = "complaint-card";
-
-            const title = document.createElement("h3");
-            title.textContent =
-                complaint.title || "Untitled Report";
-
-            const ward = document.createElement("p");
-            ward.textContent = "Ward: " + (complaint.ward || "N/A");
-
-            const description = document.createElement("p");
-            description.textContent =
-                complaint.description || "";
-
-            const submittedDate = document.createElement("p");
-            submittedDate.textContent =
-                "Submitted: " +
-                formatSubmissionDate(complaint.submittedAt);
-
-            const statusText = document.createElement("p");
-            statusText.textContent =
-                "Status: " + complaint.status;
-
-            complaintCard.append(
-                title,
-                ward,
-                description,
-                submittedDate,
-                statusText
-            );
-
-            displayComplaintMedia(complaint, complaintCard);
-
-            // WORK PROGRESS CONTROLS
-
-            if (complaint.status === "approved") {
-
-                const workStatusLabel =
-                    document.createElement("label");
-
-                workStatusLabel.textContent =
-                    "Update Work Progress:";
-
-                workStatusLabel.htmlFor =
-                    "work-status-" + complaint.id;
-
-                const workStatusSelect =
-                    document.createElement("select");
-
-                workStatusSelect.className =
-                    "work-status-select";
-
-                workStatusSelect.id =
-                    "work-status-" + complaint.id;
-
-                const workStatuses = [
-                    "Submitted",
-                    "Under Review",
-                    "In Progress",
-                    "Completed",
-                    "Citizen Review"
-                ];
-
-                workStatuses.forEach(function (workStatus) {
-
-                    const option =
-                        document.createElement("option");
-
-                    option.value = workStatus;
-                    option.textContent = workStatus;
-
-                    option.selected =
-                        (complaint.workStatus || "Submitted") === workStatus;
-
-                    workStatusSelect.appendChild(option);
-                });
-
-                const saveWorkStatusButton =
-                    document.createElement("button");
-
-                saveWorkStatusButton.type = "button";
-                saveWorkStatusButton.textContent =
-                    "Save Work Status";
-
-                saveWorkStatusButton.className = "approve-btn";
-
-                saveWorkStatusButton.addEventListener(
-                    "click",
-                    async function () {
-
-                        const newWorkStatus = workStatusSelect.value;
-
-                        saveWorkStatusButton.disabled = true;
-
-                        try {
-
-                            await updateComplaintField(
-                                complaint.id,
-                                "workStatus",
-                                newWorkStatus
-                            );
-
-                            await loadComplaints();
-
-                            alert("Work progress updated successfully.");
-
-                        } catch (error) {
-
-                            console.error("Work status update error:", error);
-
-                            alert(
-                                "Could not update work progress: " +
-                                error.message
-                            );
-
-                            saveWorkStatusButton.disabled = false;
-                        }
-                    }
-                );
-
-                complaintCard.append(
-                    workStatusLabel,
-                    workStatusSelect,
-                    saveWorkStatusButton
-                );
-            }
-
-            // PENDING COMPLAINT ACTIONS
-
-            if (status === "pending") {
-
-                const actions = document.createElement("div");
-                actions.className = "complaint-actions";
-
-                const approveButton =
-                    document.createElement("button");
-
-                approveButton.type = "button";
-                approveButton.className = "approve-btn";
-                approveButton.textContent = "Approve";
-
-                approveButton.addEventListener("click", function () {
-                    changeStatus(complaint, "approved");
-                });
-
-                const rejectButton =
-                    document.createElement("button");
-
-                rejectButton.type = "button";
-                rejectButton.className = "reject-btn";
-                rejectButton.textContent = "Reject";
-
-                rejectButton.addEventListener("click", function () {
-                    changeStatus(complaint, "rejected");
-                });
-
-                const changesButton =
-                    document.createElement("button");
-
-                changesButton.type = "button";
-                changesButton.className = "changes-btn";
-                changesButton.textContent = "Request Changes";
-
-                changesButton.addEventListener("click", function () {
-                    alert(
-                        "Changes requested. This demo does not yet send a message to the citizen."
-                    );
-                });
-
-                actions.append(
-                    approveButton,
-                    rejectButton,
-                    changesButton
-                );
-
-                complaintCard.appendChild(actions);
-            }
-
-            addDelete(complaintCard,'complaint',complaint);
-            complaintList.appendChild(complaintCard);
-        });
-    }
-
-    // ======================================
-    // CHANGE COMPLAINT STATUS
-    // ======================================
-
-    async function changeStatus(complaint, newStatus) {
-
-        try {
-
-            await updateComplaintField(
-                complaint.id,
-                "status",
-                newStatus
-            );
-
-            await loadComplaints();
-
-            alert("Complaint status updated to " + newStatus + ".");
-
-        } catch (error) {
-
-            console.error("Status update error:", error);
-
-            alert(
-                "Could not update the complaint: " + error.message
-            );
-        }
-    }
-
-    // ======================================
-    // SEARCH INPUT
-    // ======================================
-
-    if (complaintSearch) {
-
-        complaintSearch.addEventListener("input", function () {
-
-            searchText =
-                this.value.trim().toLowerCase();
-
-            displayComplaints(currentStatus);
-        });
-    }
-
-    // ======================================
-    // FILTER BUTTONS
-    // ======================================
-
-    filterButtons.forEach(function (button) {
-
-        button.addEventListener("click", function () {
-
-            filterButtons.forEach(function (btn) {
-                btn.classList.remove("active");
-            });
-
-            this.classList.add("active");
-
-            currentStatus = this.dataset.status;
-
-            displayComplaints(currentStatus);
-        });
-    });
 
     // ======================================
     // MUNICIPAL PROJECT MANAGEMENT
@@ -681,21 +660,41 @@ document.addEventListener("DOMContentLoaded", async function () {
     const projectIdInput = document.getElementById("projectId");
     const projectTitleInput = document.getElementById("projectTitle");
     const projectWardInput = document.getElementById("projectWard");
-    const projectCategoryInput = document.getElementById("projectCategory");
-    const projectLocationInput = document.getElementById("projectLocation");
-    const projectBudgetInput = document.getElementById("projectBudget");
-    const projectStatusInput = document.getElementById("projectStatus");
-    const projectProgressInput = document.getElementById("projectProgress");
-    const projectStartDateInput = document.getElementById("projectStartDate");
-    const projectEndDateInput = document.getElementById("projectEndDate");
-    const projectImageInput = document.getElementById("projectImage");
-    const projectDescriptionInput = document.getElementById("projectDescription");
+    const projectCategoryInput =
+        document.getElementById("projectCategory");
 
-    const adminProjectList = document.getElementById("adminProjectList");
-    const cancelProjectEdit = document.getElementById("cancelProjectEdit");
-    const saveProjectButton = document.getElementById("saveProjectButton");
+    const projectLocationInput =
+        document.getElementById("projectLocation");
 
-    // CHECK PROJECT FORM ELEMENTS
+    const projectBudgetInput =
+        document.getElementById("projectBudget");
+
+    const projectStatusInput =
+        document.getElementById("projectStatus");
+
+    const projectProgressInput =
+        document.getElementById("projectProgress");
+
+    const projectStartDateInput =
+        document.getElementById("projectStartDate");
+
+    const projectEndDateInput =
+        document.getElementById("projectEndDate");
+
+    const projectImageInput =
+        document.getElementById("projectImage");
+
+    const projectDescriptionInput =
+        document.getElementById("projectDescription");
+
+    const adminProjectList =
+        document.getElementById("adminProjectList");
+
+    const cancelProjectEdit =
+        document.getElementById("cancelProjectEdit");
+
+    const saveProjectButton =
+        document.getElementById("saveProjectButton");
 
     const projectElements = [
         projectIdInput,
@@ -720,17 +719,14 @@ document.addEventListener("DOMContentLoaded", async function () {
         );
     }
 
-    // RESET PROJECT FORM
+    // RESET FORM
 
     function resetProjectForm() {
-
         if (!projectForm) return;
 
         projectForm.reset();
 
-        if (projectIdInput) {
-            projectIdInput.value = "";
-        }
+        if (projectIdInput) projectIdInput.value = "";
 
         if (saveProjectButton) {
             saveProjectButton.textContent = "Add Project";
@@ -741,10 +737,9 @@ document.addEventListener("DOMContentLoaded", async function () {
         }
     }
 
-    // FORMAT PROJECT BUDGET
+    // FORMAT BUDGET
 
     function formatProjectBudget(amount) {
-
         return new Intl.NumberFormat("en-NP", {
             style: "currency",
             currency: "NPR",
@@ -752,34 +747,23 @@ document.addEventListener("DOMContentLoaded", async function () {
         }).format(Number(amount) || 0);
     }
 
-    // LOAD MUNICIPAL PROJECTS
+    // LOAD PROJECTS
 
     async function loadMunicipalProjects() {
-
         if (!adminProjectList) return;
 
         try {
-
-            if (typeof getAllMunicipalProjects !== "function") {
-                throw new Error(
-                    "getAllMunicipalProjects() is missing from complaint-storage.js."
-                );
-            }
-
             const projects = await getAllMunicipalProjects();
 
             adminProjectList.innerHTML = "";
 
             if (!projects || projects.length === 0) {
-
                 adminProjectList.textContent =
                     "No municipal projects have been added yet.";
-
                 return;
             }
 
-            projects.forEach(function (project) {
-
+            projects.forEach(project => {
                 const card = document.createElement("div");
                 card.className = "admin-project-card";
 
@@ -841,8 +825,6 @@ document.addEventListener("DOMContentLoaded", async function () {
                     card.appendChild(sampleLabel);
                 }
 
-                // EDIT AND DELETE BUTTONS
-
                 const actions = document.createElement("div");
                 actions.className = "project-admin-actions";
 
@@ -865,36 +847,22 @@ document.addEventListener("DOMContentLoaded", async function () {
                 deleteButton.addEventListener(
                     "click",
                     async function () {
-
-                        if (!await window.siteConfirm(
+                        if (!await confirmAction(
                             "Are you sure you want to delete this project?"
                         )) return;
 
                         deleteButton.disabled = true;
 
                         try {
-
-                            if (typeof deleteMunicipalProject !== "function") {
-                                throw new Error(
-                                    "deleteMunicipalProject() is missing from complaint-storage.js."
-                                );
-                            }
-
                             await deleteMunicipalProject(project.id);
 
                             await loadMunicipalProjects();
+                            await loadPriorityPollManagement();
 
                             alert("Project deleted successfully.");
 
                         } catch (error) {
-
-                            console.error("Project deletion error:", error);
-
-                            alert(
-                                "Could not delete the project: " +
-                                error.message
-                            );
-
+                            showError("Could not delete the project:", error);
                             deleteButton.disabled = false;
                         }
                     }
@@ -903,23 +871,20 @@ document.addEventListener("DOMContentLoaded", async function () {
                 actions.append(editButton, deleteButton);
                 card.appendChild(actions);
 
-                addDelete(card,'project',project);
-            adminProjectList.appendChild(card);
+                adminProjectList.appendChild(card);
             });
 
         } catch (error) {
-
-            console.error("Could not load municipal projects:", error);
+            showError("Could not load municipal projects:", error);
 
             adminProjectList.textContent =
                 "Unable to load municipal projects: " + error.message;
         }
     }
 
-    // EDIT MUNICIPAL PROJECT
+    // EDIT PROJECT
 
     function editMunicipalProject(project) {
-
         if (!projectForm) return;
 
         projectIdInput.value = project.id;
@@ -932,7 +897,9 @@ document.addEventListener("DOMContentLoaded", async function () {
         projectProgressInput.value = project.progress ?? 0;
         projectStartDateInput.value = project.startDate || "";
         projectEndDateInput.value = project.endDate || "";
-        projectImageInput.value = project.imageUrl || project.image || "";
+        projectImageInput.value =
+            project.imageUrl || project.image || "";
+
         projectDescriptionInput.value = project.description || "";
 
         saveProjectButton.textContent = "Update Project";
@@ -947,18 +914,14 @@ document.addEventListener("DOMContentLoaded", async function () {
         });
     }
 
-    // SAVE OR UPDATE PROJECT
+    // SAVE PROJECT
 
     if (projectForm) {
-
         projectForm.addEventListener("submit", async function (event) {
-
             event.preventDefault();
 
-            if (!projectElements.every(element => element)) {
-                alert(
-                    "Some project form elements are missing. Check your HTML IDs."
-                );
+            if (!projectElements.every(Boolean)) {
+                alert("Some project form elements are missing. Check your HTML IDs.");
                 return;
             }
 
@@ -974,8 +937,6 @@ document.addEventListener("DOMContentLoaded", async function () {
             const image = projectImageInput.value.trim();
             const description = projectDescriptionInput.value.trim();
 
-            // VALIDATION
-
             if (
                 !title ||
                 !ward ||
@@ -985,13 +946,11 @@ document.addEventListener("DOMContentLoaded", async function () {
                 !startDate ||
                 !endDate
             ) {
-
                 alert("Please fill in all required fields.");
                 return;
             }
 
             if (!Number.isFinite(budget) || budget < 0) {
-
                 alert("Please enter a valid project budget.");
                 return;
             }
@@ -1001,47 +960,37 @@ document.addEventListener("DOMContentLoaded", async function () {
                 progress < 0 ||
                 progress > 100
             ) {
-
                 alert("Progress must be a whole number between 0 and 100.");
                 return;
             }
 
             if (endDate < startDate) {
-
-                alert(
-                    "Completion date cannot be earlier than the start date."
-                );
-
+                alert("Completion date cannot be earlier than the start date.");
                 return;
             }
 
             if (status === "Completed" && progress !== 100) {
-
                 alert("A completed project must have 100% progress.");
                 return;
             }
 
             if (progress === 100 && status !== "Completed") {
-
-                alert(
-                    "A project with 100% progress must have Completed status."
-                );
-
+                alert("A project with 100% progress must have Completed status.");
                 return;
             }
 
             const project = {
-                title: title,
-                ward: ward,
-                category: category,
-                location: location,
-                budget: budget,
-                status: status,
-                progress: progress,
-                startDate: startDate,
-                endDate: endDate,
-                image: image,
-                description: description,
+                title,
+                ward,
+                category,
+                location,
+                budget,
+                status,
+                progress,
+                startDate,
+                endDate,
+                image,
+                description,
                 isIllustrative: false
             };
 
@@ -1050,15 +999,7 @@ document.addEventListener("DOMContentLoaded", async function () {
             saveProjectButton.disabled = true;
 
             try {
-
                 if (existingId) {
-
-                    if (typeof updateMunicipalProject !== "function") {
-                        throw new Error(
-                            "updateMunicipalProject() is missing from complaint-storage.js."
-                        );
-                    }
-
                     project.id = Number(existingId);
 
                     await updateMunicipalProject(project);
@@ -1066,13 +1007,6 @@ document.addEventListener("DOMContentLoaded", async function () {
                     alert("Municipal project updated successfully.");
 
                 } else {
-
-                    if (typeof addMunicipalProject !== "function") {
-                        throw new Error(
-                            "addMunicipalProject() is missing from complaint-storage.js."
-                        );
-                    }
-
                     await addMunicipalProject(project);
 
                     alert("Municipal project added successfully.");
@@ -1081,78 +1015,58 @@ document.addEventListener("DOMContentLoaded", async function () {
                 resetProjectForm();
 
                 await loadMunicipalProjects();
+                await loadPriorityPollManagement();
 
             } catch (error) {
-
-                console.error("Project saving error:", error);
-
-                alert(
-                    "Could not save the project: " + error.message
-                );
+                showError("Could not save the project:", error);
 
             } finally {
-
                 saveProjectButton.disabled = false;
             }
         });
     }
 
-    // CANCEL PROJECT EDITING
-
     if (cancelProjectEdit) {
-
-        cancelProjectEdit.addEventListener("click", function () {
-            resetProjectForm();
-        });
+        cancelProjectEdit.addEventListener("click", resetProjectForm);
     }
-// ======================================
-// ADMIN PRIORITY POLL MANAGEMENT
-// ======================================
 
-const adminPollStatus =
-    document.getElementById("adminPollStatus");
+    // ======================================
+    // ADMIN PRIORITY POLL MANAGEMENT
+    // ======================================
 
-const togglePriorityPoll =
-    document.getElementById("togglePriorityPoll");
+    const adminPollStatus =
+        document.getElementById("adminPollStatus");
 
-const refreshPriorityPoll =
-    document.getElementById("refreshPriorityPoll");
+    const openPollButton =
+        document.getElementById("openPriorityPoll");
 
-const adminTotalRatings =
-    document.getElementById("adminTotalRatings");
+    const closePollButton =
+        document.getElementById("closePriorityPoll");
 
-const adminProjectsRated =
-    document.getElementById("adminProjectsRated");
+    const oldToggleButton =
+        document.getElementById("togglePriorityPoll");
 
-const adminHighestAverage =
-    document.getElementById("adminHighestAverage");
+    const refreshPriorityPoll =
+        document.getElementById("refreshPriorityPoll");
 
-const adminPollResults =
-    document.getElementById("adminPollResults");
+    const adminTotalRatings =
+        document.getElementById("adminTotalRatings");
 
-let currentPollStatus = true;
+    const adminProjectsRated =
+        document.getElementById("adminProjectsRated");
 
+    const adminHighestAverage =
+        document.getElementById("adminHighestAverage");
 
-// LOAD AND DISPLAY POLL RESULTS
+    const adminPollResults =
+        document.getElementById("adminPollResults");
 
-async function loadPriorityPollManagement() {
+    let currentPollStatus = true;
 
-    if (!adminPollResults) return;
+    // UPDATE POLL CONTROLS
 
-    try {
-
-        const projects = await getAllMunicipalProjects();
-
-        const votes = await getAllPriorityPollVotes();
-
-        const pollStatus = await getPriorityPollStatus();
-
-       currentPollStatus = pollStatus !== false;
-
-        // UPDATE POLL STATUS
-
+    function updatePollControls() {
         if (adminPollStatus) {
-
             adminPollStatus.textContent = currentPollStatus
                 ? "Poll Status: OPEN"
                 : "Poll Status: CLOSED";
@@ -1162,246 +1076,310 @@ async function loadPriorityPollManagement() {
                 : "poll-status-closed";
         }
 
-        if (togglePriorityPoll) {
+        if (openPollButton) {
+            openPollButton.disabled = currentPollStatus;
+        }
 
-            togglePriorityPoll.textContent = currentPollStatus
+        if (closePollButton) {
+            closePollButton.disabled = !currentPollStatus;
+        }
+
+        if (oldToggleButton) {
+            oldToggleButton.textContent = currentPollStatus
                 ? "Close Poll"
                 : "Reopen Poll";
         }
+    }
 
-        // GROUP RATINGS BY PROJECT
+    // LOAD POLL RESULTS
+    // This function only READS data. It never opens or closes the poll.
 
-        const ratingGroups = {};
+    async function loadPriorityPollManagement() {
+        if (!adminPollResults) return;
 
-        votes.forEach(function (vote) {
+        try {
+            const [
+                projects,
+                votes,
+                pollStatus
+            ] = await Promise.all([
+                getAllMunicipalProjects(),
+                getAllPriorityPollVotes(),
+                getPriorityPollStatus()
+            ]);
 
-            const projectId = String(vote.projectId);
+            currentPollStatus = pollStatus?.isOpen !== false;
 
-            if (!ratingGroups[projectId]) {
-                ratingGroups[projectId] = [];
+            updatePollControls();
+
+            const ratingGroups = {};
+
+            votes.forEach(vote => {
+                const projectId = String(vote.projectId);
+
+                if (!ratingGroups[projectId]) {
+                    ratingGroups[projectId] = [];
+                }
+
+                const rating = Number(vote.rating);
+
+                if (Number.isFinite(rating)) {
+                    ratingGroups[projectId].push(rating);
+                }
+            });
+
+            const totalRatings = votes.length;
+            const ratedProjectCount = Object.keys(ratingGroups).length;
+
+            if (adminTotalRatings) {
+                adminTotalRatings.textContent = totalRatings;
             }
 
-            ratingGroups[projectId].push(
-                Number(vote.rating)
+            if (adminProjectsRated) {
+                adminProjectsRated.textContent = ratedProjectCount;
+            }
+
+            adminPollResults.innerHTML = "";
+
+            const results = projects.map(project => {
+                const ratings =
+                    ratingGroups[String(project.id)] || [];
+
+                const totalVotes = ratings.length;
+
+                const average = totalVotes > 0
+                    ? ratings.reduce((sum, rating) => sum + rating, 0) /
+                      totalVotes
+                    : 0;
+
+                return {
+                    project,
+                    totalVotes,
+                    average
+                };
+            });
+
+            results.sort((a, b) => {
+                if (b.average !== a.average) {
+                    return b.average - a.average;
+                }
+
+                return b.totalVotes - a.totalVotes;
+            });
+
+            const ratedResults = results.filter(
+                result => result.totalVotes > 0
             );
-        });
 
-        const totalRatings = votes.length;
-
-        const ratedProjectCount =
-            Object.keys(ratingGroups).length;
-
-        if (adminTotalRatings) {
-            adminTotalRatings.textContent = totalRatings;
-        }
-
-        if (adminProjectsRated) {
-            adminProjectsRated.textContent = ratedProjectCount;
-        }
-
-        adminPollResults.innerHTML = "";
-
-        // PREPARE PROJECT RESULTS
-
-        const results = projects.map(function (project) {
-
-            const ratings =
-                ratingGroups[String(project.id)] || [];
-
-            const totalVotes = ratings.length;
-
-            const average = totalVotes > 0
-                ? ratings.reduce(
-                    (sum, rating) => sum + rating, 0
-                ) / totalVotes
-                : 0;
-
-            return {
-                project: project,
-                totalVotes: totalVotes,
-                average: average
-            };
-
-        });
-
-        results.sort(function (a, b) {
-
-            if (b.average !== a.average) {
-                return b.average - a.average;
+            if (adminHighestAverage) {
+                adminHighestAverage.textContent =
+                    ratedResults.length > 0
+                        ? ratedResults[0].average.toFixed(2) + " / 5"
+                        : "N/A";
             }
 
-            return b.totalVotes - a.totalVotes;
-        });
+            if (projects.length === 0) {
+                adminPollResults.textContent =
+                    "No municipal projects are available.";
+                return;
+            }
 
-        // HIGHEST AVERAGE
+            results.forEach((result, index) => {
+                const card = document.createElement("div");
 
-        const ratedResults = results.filter(
-            result => result.totalVotes > 0
-        );
+                card.className = "admin-poll-result-card";
 
-        if (adminHighestAverage) {
+                const title = document.createElement("h4");
 
-            adminHighestAverage.textContent =
-                ratedResults.length > 0
-                    ? ratedResults[0].average.toFixed(2) + " / 5"
-                    : "N/A";
-        }
+                title.textContent =
+                    (index + 1) + ". " +
+                    (result.project.title || "Untitled Project");
 
-        // NO PROJECTS
+                const ward = document.createElement("p");
 
-        if (projects.length === 0) {
+                ward.textContent =
+                    "Ward: " + (result.project.ward || "N/A");
+
+                const average = document.createElement("p");
+
+                average.textContent =
+                    "Average Priority Rating: " +
+                    (
+                        result.totalVotes > 0
+                            ? result.average.toFixed(2) + " / 5"
+                            : "No ratings yet"
+                    );
+
+                const count = document.createElement("p");
+
+                count.textContent =
+                    "Total Ratings: " + result.totalVotes;
+
+                const track = document.createElement("div");
+
+                track.className = "poll-result-track";
+
+                const fill = document.createElement("div");
+
+                fill.className = "poll-result-fill";
+
+                fill.style.width =
+                    (result.average / 5 * 100) + "%";
+
+                track.appendChild(fill);
+
+                card.append(title, ward, average, count, track);
+
+                // DELETE RATINGS ONLY - NOT THE PROJECT
+
+                if (result.totalVotes > 0) {
+                    const deleteRatingsButton =
+                        document.createElement("button");
+
+                    deleteRatingsButton.type = "button";
+                    deleteRatingsButton.textContent = "Delete Ratings";
+                    deleteRatingsButton.className = "delete-project-btn";
+
+                    deleteRatingsButton.addEventListener(
+                        "click",
+                        async function () {
+                            if (!await confirmAction(
+                                "Delete all ratings for this project?"
+                            )) return;
+
+                            deleteRatingsButton.disabled = true;
+
+                            try {
+                                await deletePriorityPollVotesForProject(
+                                    result.project.id
+                                );
+
+                                await loadPriorityPollManagement();
+
+                                alert("Project ratings deleted.");
+
+                            } catch (error) {
+                                showError("Could not delete ratings:", error);
+                                deleteRatingsButton.disabled = false;
+                            }
+                        }
+                    );
+
+                    card.appendChild(deleteRatingsButton);
+                }
+
+                adminPollResults.appendChild(card);
+            });
+
+            if (totalRatings === 0) {
+                const message = document.createElement("p");
+
+                message.className = "empty-message";
+                message.textContent =
+                    "No citizen ratings have been recorded yet.";
+
+                adminPollResults.prepend(message);
+            }
+
+        } catch (error) {
+            showError("Priority poll management error:", error);
 
             adminPollResults.textContent =
-                "No municipal projects are available.";
-
-            return;
+                "Unable to load poll results: " + error.message;
         }
-
-        // DISPLAY EACH PROJECT
-
-        results.forEach(function (result, index) {
-
-            const card = document.createElement("div");
-
-            card.className = "admin-poll-result-card";
-
-            const title = document.createElement("h4");
-
-            title.textContent =
-                (index + 1) + ". " +
-                (result.project.title || "Untitled Project");
-
-            const ward = document.createElement("p");
-
-            ward.textContent =
-                "Ward: " + (result.project.ward || "N/A");
-
-            const average = document.createElement("p");
-
-            average.textContent =
-                "Average Priority Rating: " +
-                (
-                    result.totalVotes > 0
-                        ? result.average.toFixed(2) + " / 5"
-                        : "No ratings yet"
-                );
-
-            const count = document.createElement("p");
-
-            count.textContent =
-                "Total Ratings: " + result.totalVotes;
-
-            const progressTrack =
-                document.createElement("div");
-
-            progressTrack.className = "poll-result-track";
-
-            const progressFill =
-                document.createElement("div");
-
-            progressFill.className = "poll-result-fill";
-
-            progressFill.style.width =
-                (result.average / 5 * 100) + "%";
-
-            progressTrack.appendChild(progressFill);
-
-            card.append(
-                title,
-                ward,
-                average,
-                count,
-                progressTrack
-            );
-
-            addDelete(card,'poll',result.project);
-            adminPollResults.appendChild(card);
-        });
-
-        if (totalRatings === 0) {
-
-            const message = document.createElement("p");
-
-            message.className = "empty-message";
-
-            message.textContent =
-                "No citizen ratings have been recorded yet.";
-
-            adminPollResults.prepend(message);
-        }
-
-    } catch (error) {
-
-        console.error(
-            "Priority poll management error:",
-            error
-        );
-
-        adminPollResults.textContent =
-            "Unable to load poll results: " + error.message;
     }
-}
 
+    // OPEN POLL
 
-// OPEN OR CLOSE THE POLL
+    async function openPoll() {
+        if (currentPollStatus) return;
 
-if (togglePriorityPoll) {
+        if (!await confirmAction(
+            "Are you sure you want to open the priority poll?"
+        )) return;
 
-    togglePriorityPoll.addEventListener(
-        "click",
-        async function () {
+        if (openPollButton) openPollButton.disabled = true;
+        if (oldToggleButton) oldToggleButton.disabled = true;
 
-            const newStatus = !currentPollStatus;
+        try {
+            await setPriorityPollStatus(true);
 
-            const confirmation = await window.siteConfirm(
-                newStatus
-                    ? "Are you sure you want to reopen the poll?"
-                    : "Are you sure you want to close the poll?"
-            );
+            currentPollStatus = true;
+            updatePollControls();
 
-            if (!confirmation) return;
+            alert("Priority poll opened successfully.");
 
-            togglePriorityPoll.disabled = true;
+        } catch (error) {
+            showError("Could not open the poll:", error);
+            await loadPriorityPollManagement();
+
+        } finally {
+            if (oldToggleButton) oldToggleButton.disabled = false;
+        }
+    }
+
+    // CLOSE POLL
+
+    async function closePoll() {
+        if (!currentPollStatus) return;
+
+        if (!await confirmAction(
+            "Are you sure you want to close the priority poll?"
+        )) return;
+
+        if (closePollButton) closePollButton.disabled = true;
+        if (oldToggleButton) oldToggleButton.disabled = true;
+
+        try {
+            await setPriorityPollStatus(false);
+
+            currentPollStatus = false;
+            updatePollControls();
+
+            alert("Priority poll closed successfully.");
+
+        } catch (error) {
+            showError("Could not close the poll:", error);
+            await loadPriorityPollManagement();
+
+        } finally {
+            if (oldToggleButton) oldToggleButton.disabled = false;
+        }
+    }
+
+    if (openPollButton) {
+        openPollButton.addEventListener("click", openPoll);
+    }
+
+    if (closePollButton) {
+        closePollButton.addEventListener("click", closePoll);
+    }
+
+    // OLD TOGGLE BUTTON SUPPORT
+
+    if (oldToggleButton) {
+        oldToggleButton.addEventListener("click", function () {
+            if (currentPollStatus) {
+                closePoll();
+            } else {
+                openPoll();
+            }
+        });
+    }
+
+    // REFRESH RESULTS ONLY
+
+    if (refreshPriorityPoll) {
+        refreshPriorityPoll.addEventListener("click", async function () {
+            refreshPriorityPoll.disabled = true;
 
             try {
-
-                await setPriorityPollStatus(newStatus);
-
                 await loadPriorityPollManagement();
-
-                alert(
-                    newStatus
-                        ? "Priority poll reopened."
-                        : "Priority poll closed."
-                );
-
-            } catch (error) {
-
-                console.error(error);
-
-                alert(
-                    "Could not update poll status: " +
-                    error.message
-                );
-
             } finally {
-
-                togglePriorityPoll.disabled = false;
+                refreshPriorityPoll.disabled = false;
             }
-        }
-    );
-}
-
-
-// REFRESH RESULTS
-
-if (refreshPriorityPoll) {
-
-    refreshPriorityPoll.addEventListener(
-        "click",
-        loadPriorityPollManagement
-    );
-}
+        });
+    }
 
     // ======================================
     // SUGGESTIONS MANAGEMENT
@@ -1416,42 +1394,28 @@ if (refreshPriorityPoll) {
     let suggestions = [];
     let currentSuggestionStatus = "pending";
 
-    // FORMAT SUGGESTION DATE
+    function formatSuggestionDate(value) {
+        if (!value) return "Date unavailable";
 
-    function formatSuggestionDate(dateValue) {
+        const date = new Date(value);
 
-        if (!dateValue) return "Date unavailable";
-
-        const date = new Date(dateValue);
-
-        if (Number.isNaN(date.getTime())) {
-            return "Date unavailable";
-        }
-
-        return date.toLocaleString();
+        return Number.isNaN(date.getTime())
+            ? "Date unavailable"
+            : date.toLocaleString();
     }
 
     // LOAD SUGGESTIONS
 
     async function loadSuggestions() {
-
         if (!adminSuggestionList) return;
 
         try {
-
-            if (typeof getAllSuggestions !== "function") {
-                throw new Error(
-                    "getAllSuggestions() is missing from complaint-storage.js."
-                );
-            }
-
             suggestions = await getAllSuggestions();
 
             displaySuggestions();
 
         } catch (error) {
-
-            console.error("Could not load suggestions:", error);
+            showError("Could not load suggestions:", error);
 
             adminSuggestionList.textContent =
                 "Unable to load suggestions: " + error.message;
@@ -1461,80 +1425,54 @@ if (refreshPriorityPoll) {
     // DISPLAY SUGGESTIONS
 
     function displaySuggestions() {
-
         if (!adminSuggestionList) return;
 
         adminSuggestionList.innerHTML = "";
 
-        let filteredSuggestions = suggestions.filter(
-            function (suggestion) {
+        let filteredSuggestions = suggestions.filter(suggestion => {
+            return currentSuggestionStatus === "all" ||
+                suggestion.status === currentSuggestionStatus;
+        });
 
-                return currentSuggestionStatus === "all" ||
-                    suggestion.status === currentSuggestionStatus;
-            }
-        );
-
-        // SHOW NEWEST SUGGESTIONS FIRST
-
-        filteredSuggestions.sort(function (a, b) {
-
+        filteredSuggestions.sort((a, b) => {
             return new Date(b.submittedAt || 0) -
                 new Date(a.submittedAt || 0);
         });
 
         if (filteredSuggestions.length === 0) {
-
             const message = document.createElement("p");
 
             message.className = "empty-message";
-
             message.textContent =
                 "No " + currentSuggestionStatus +
                 " suggestions available.";
 
             adminSuggestionList.appendChild(message);
-
             return;
         }
 
-        filteredSuggestions.forEach(function (suggestion) {
-
+        filteredSuggestions.forEach(suggestion => {
             const card = document.createElement("div");
 
             card.className = "admin-suggestion-card";
 
-            // TITLE
-
             const title = document.createElement("h3");
-
             title.textContent =
                 suggestion.title || "Untitled Suggestion";
 
-            // WARD
-
             const ward = document.createElement("p");
-
             ward.textContent =
                 "Ward: " + (suggestion.ward || "N/A");
 
-            // DESCRIPTION
-
             const description = document.createElement("p");
-
             description.textContent =
                 suggestion.description || "No description provided.";
 
-            // STATUS
-
             const status = document.createElement("p");
-
             status.textContent =
                 "Status: " + (suggestion.status || "pending");
 
-            // SUBMISSION DATE
-
             const date = document.createElement("small");
-
             date.textContent =
                 "Submitted: " +
                 formatSuggestionDate(suggestion.submittedAt);
@@ -1550,50 +1488,35 @@ if (refreshPriorityPoll) {
             const remarksInput = document.createElement("textarea");
 
             remarksInput.rows = 3;
-
             remarksInput.placeholder =
                 "Write feedback or reason for your decision...";
 
             remarksInput.value = suggestion.adminRemarks || "";
 
-            // SAVE REMARKS BUTTON
-
             const saveRemarksButton =
                 document.createElement("button");
 
             saveRemarksButton.type = "button";
-
             saveRemarksButton.textContent = "Save Remarks";
 
-            saveRemarksButton.addEventListener(
-                "click",
-                async function () {
+            saveRemarksButton.addEventListener("click", async function () {
+                saveRemarksButton.disabled = true;
 
-                    saveRemarksButton.disabled = true;
+                try {
+                    await updateSuggestion({
+                        ...suggestion,
+                        adminRemarks: remarksInput.value.trim()
+                    });
 
-                    try {
+                    await loadSuggestions();
 
-                        await updateSuggestion({
-                            ...suggestion,
-                            adminRemarks: remarksInput.value.trim()
-                        });
+                    alert("Administrative remarks saved.");
 
-                        await loadSuggestions();
-
-                        alert("Administrative remarks saved.");
-
-                    } catch (error) {
-
-                        console.error(error);
-
-                        alert(
-                            "Could not save remarks: " + error.message
-                        );
-
-                        saveRemarksButton.disabled = false;
-                    }
+                } catch (error) {
+                    showError("Could not save remarks:", error);
+                    saveRemarksButton.disabled = false;
                 }
-            );
+            });
 
             card.append(
                 remarksLabel,
@@ -1601,119 +1524,110 @@ if (refreshPriorityPoll) {
                 saveRemarksButton
             );
 
-            // APPROVE BUTTON
+            const actions = document.createElement("div");
 
-            const approveButton =
-                document.createElement("button");
+            actions.className = "suggestion-admin-actions";
 
-            approveButton.type = "button";
+            // APPROVE AND REJECT ONLY PENDING SUGGESTIONS
 
-            approveButton.textContent = "Approve";
+            if (suggestion.status === "pending") {
+                const approveButton =
+                    document.createElement("button");
 
-            approveButton.className = "approve-btn";
+                approveButton.type = "button";
+                approveButton.textContent = "Approve";
+                approveButton.className = "approve-btn";
 
-            approveButton.addEventListener(
-                "click",
-                async function () {
+                approveButton.addEventListener(
+                    "click",
+                    async function () {
+                        if (!await confirmAction(
+                            "Approve this suggestion?"
+                        )) return;
 
-                    if (!await window.siteConfirm("Approve this suggestion?")) return;
+                        approveButton.disabled = true;
 
-                    approveButton.disabled = true;
+                        try {
+                            await updateSuggestion({
+                                ...suggestion,
+                                status: "approved",
+                                adminRemarks: remarksInput.value.trim()
+                            });
 
-                    try {
+                            await loadSuggestions();
 
-                        await updateSuggestion({
-                            ...suggestion,
-                            status: "approved",
-                            adminRemarks: remarksInput.value.trim()
-                        });
+                            alert("Suggestion approved successfully.");
 
-                        await loadSuggestions();
+                        } catch (error) {
+                            showError(
+                                "Could not approve suggestion:",
+                                error
+                            );
 
-                        alert("Suggestion approved successfully.");
-
-                    } catch (error) {
-
-                        console.error(error);
-
-                        alert(
-                            "Could not approve suggestion: " +
-                            error.message
-                        );
-
-                        approveButton.disabled = false;
+                            approveButton.disabled = false;
+                        }
                     }
-                }
-            );
+                );
 
-            // REJECT BUTTON
+                const rejectButton =
+                    document.createElement("button");
 
-            const rejectButton =
-                document.createElement("button");
+                rejectButton.type = "button";
+                rejectButton.textContent = "Reject";
+                rejectButton.className = "reject-btn";
 
-            rejectButton.type = "button";
+                rejectButton.addEventListener(
+                    "click",
+                    async function () {
+                        if (!await confirmAction(
+                            "Reject this suggestion?"
+                        )) return;
 
-            rejectButton.textContent = "Reject";
+                        rejectButton.disabled = true;
 
-            rejectButton.className = "reject-btn";
+                        try {
+                            await updateSuggestion({
+                                ...suggestion,
+                                status: "rejected",
+                                adminRemarks: remarksInput.value.trim()
+                            });
 
-            rejectButton.addEventListener(
-                "click",
-                async function () {
+                            await loadSuggestions();
 
-                    if (!await window.siteConfirm("Reject this suggestion?")) return;
+                            alert("Suggestion rejected.");
 
-                    rejectButton.disabled = true;
+                        } catch (error) {
+                            showError(
+                                "Could not reject suggestion:",
+                                error
+                            );
 
-                    try {
-
-                        await updateSuggestion({
-                            ...suggestion,
-                            status: "rejected",
-                            adminRemarks: remarksInput.value.trim()
-                        });
-
-                        await loadSuggestions();
-
-                        alert("Suggestion rejected.");
-
-                    } catch (error) {
-
-                        console.error(error);
-
-                        alert(
-                            "Could not reject suggestion: " +
-                            error.message
-                        );
-
-                        rejectButton.disabled = false;
+                            rejectButton.disabled = false;
+                        }
                     }
-                }
-            );
+                );
 
-            // DELETE BUTTON
+                actions.append(approveButton, rejectButton);
+            }
 
-            const deleteButton =
-                document.createElement("button");
+            // DELETE SUGGESTION
+
+            const deleteButton = document.createElement("button");
 
             deleteButton.type = "button";
-
             deleteButton.textContent = "Delete";
-
             deleteButton.className = "delete-project-btn";
 
             deleteButton.addEventListener(
                 "click",
                 async function () {
-
-                    if (!await window.siteConfirm(
+                    if (!await confirmAction(
                         "Are you sure you want to permanently delete this suggestion?"
                     )) return;
 
                     deleteButton.disabled = true;
 
                     try {
-
                         await deleteSuggestion(suggestion.id);
 
                         await loadSuggestions();
@@ -1721,50 +1635,28 @@ if (refreshPriorityPoll) {
                         alert("Suggestion deleted successfully.");
 
                     } catch (error) {
-
-                        console.error(error);
-
-                        alert(
-                            "Could not delete suggestion: " +
-                            error.message
-                        );
-
+                        showError("Could not delete suggestion:", error);
                         deleteButton.disabled = false;
                     }
                 }
             );
 
-            const actions = document.createElement("div");
-
-            actions.className = "suggestion-admin-actions";
-
-            actions.append(
-                approveButton,
-                rejectButton,
-                deleteButton
-            );
-
+            actions.appendChild(deleteButton);
             card.appendChild(actions);
 
-            addDelete(card,'suggestion',suggestion);
             adminSuggestionList.appendChild(card);
         });
     }
 
-    // SUGGESTION FILTER BUTTONS
+    // SUGGESTION FILTERS
 
-    suggestionFilterButtons.forEach(function (button) {
-
+    suggestionFilterButtons.forEach(button => {
         button.addEventListener("click", function () {
-
-            suggestionFilterButtons.forEach(function (btn) {
-
+            suggestionFilterButtons.forEach(btn => {
                 btn.classList.remove("active");
-
             });
 
             this.classList.add("active");
-
             currentSuggestionStatus = this.dataset.status;
 
             displaySuggestions();
@@ -1775,14 +1667,10 @@ if (refreshPriorityPoll) {
     // INITIALIZE DASHBOARD
     // ======================================
 
-   await loadComplaints();
-
-await displayContentReports();
-
-await loadMunicipalProjects();
-
-await loadPriorityPollManagement();
-
-await loadSuggestions();
+    await loadComplaints();
+    await displayContentReports();
+    await loadMunicipalProjects();
+    await loadPriorityPollManagement();
+    await loadSuggestions();
 
 });
