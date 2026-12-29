@@ -14,9 +14,7 @@
 <script src="auth-guard.js" data-role="flood"></script>
 
 <style>
-* {
-    box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 :root {
     --navy: #102b50;
@@ -37,9 +35,7 @@ body {
     color: var(--text);
 }
 
-[hidden] {
-    display: none !important;
-}
+[hidden] { display: none !important; }
 
 /* SIDEBAR */
 
@@ -65,9 +61,7 @@ body {
     padding: 5px 10px;
 }
 
-.brand span {
-    color: #36c5bd;
-}
+.brand span { color: #36c5bd; }
 
 .brand small {
     display: block;
@@ -104,9 +98,7 @@ body {
     color: white;
 }
 
-.nav-link.active {
-    border-left: 3px solid #36c5bd;
-}
+.nav-link.active { border-left: 3px solid #36c5bd; }
 
 .nav-icon {
     width: 22px;
@@ -181,9 +173,7 @@ body {
 
 /* WELCOME */
 
-.welcome {
-    margin-bottom: 27px;
-}
+.welcome { margin-bottom: 27px; }
 
 .welcome h1 {
     color: var(--navy);
@@ -278,8 +268,7 @@ body {
     margin-bottom: 20px;
 }
 
-input,
-select {
+input, select {
     width: 100%;
     padding: 12px;
     border: 1px solid #dce3ec;
@@ -290,8 +279,7 @@ select {
     outline: none;
 }
 
-input:focus,
-select:focus {
+input:focus, select:focus {
     border-color: var(--teal);
     box-shadow: 0 0 0 3px rgba(21,155,155,.1);
 }
@@ -383,9 +371,7 @@ select:focus {
     margin: 15px 0 5px;
 }
 
-.status-select {
-    font-weight: 600;
-}
+.status-select { font-weight: 600; }
 
 /* STATUS COLORS */
 
@@ -409,6 +395,32 @@ select:focus {
     background: #fff0f1;
 }
 
+/* DELETE BUTTON */
+
+.delete-btn {
+    width: 100%;
+    padding: 11px;
+    margin-top: 12px;
+    border: 1px solid #f1caca;
+    border-radius: 8px;
+    background: #fff0f1;
+    color: #b42335;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.delete-btn:hover {
+    background: #c63e50;
+    color: white;
+}
+
+.delete-btn:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
 /* EMPTY AND ERROR STATES */
 
 .empty-state {
@@ -425,9 +437,7 @@ select:focus {
 /* RESPONSIVE */
 
 @media (max-width: 1150px) {
-    .stats-grid {
-        grid-template-columns: repeat(2, 1fr);
-    }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
 @media (max-width: 800px) {
@@ -439,9 +449,7 @@ select:focus {
     }
 
     .sidebar-heading,
-    .sidebar-bottom {
-        display: none;
-    }
+    .sidebar-bottom { display: none; }
 
     .sidebar nav {
         display: flex;
@@ -456,46 +464,24 @@ select:focus {
         font-size: 12px;
     }
 
-    .main-area {
-        margin-left: 0;
-    }
+    .main-area { margin-left: 0; }
 
-    .topbar {
-        padding: 0 18px;
-    }
+    .topbar { padding: 0 18px; }
 
-    .content {
-        padding: 22px 16px;
-    }
+    .content { padding: 22px 16px; }
 }
 
 @media (max-width: 550px) {
-    .stats-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    #list {
-        grid-template-columns: 1fr;
-    }
-
-    .filters {
-        grid-template-columns: 1fr;
-    }
-
-    .section {
-        padding: 17px;
-    }
-
-    .admin-info span {
-        display: none;
-    }
+    .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #list { grid-template-columns: 1fr; }
+    .filters { grid-template-columns: 1fr; }
+    .section { padding: 17px; }
+    .admin-info span { display: none; }
 }
 </style>
 </head>
 
 <body>
-
-<!-- SIDEBAR -->
 
 <aside class="sidebar">
 
@@ -507,7 +493,6 @@ select:focus {
     <div class="sidebar-heading">FLOOD MANAGEMENT</div>
 
     <nav>
-
         <a href="#overview" class="nav-link active">
             <span class="nav-icon">▦</span>
             Dashboard
@@ -517,7 +502,6 @@ select:focus {
             <span class="nav-icon">📦</span>
             Material Pledges
         </a>
-
     </nav>
 
     <div class="sidebar-bottom">
@@ -527,37 +511,26 @@ select:focus {
 
 </aside>
 
-<!-- MAIN CONTENT -->
-
 <div class="main-area">
 
     <header class="topbar">
-
         <h2>Flood Dashboard</h2>
 
         <div class="admin-info">
             <div class="admin-avatar">FA</div>
             <span>Flood Administrator</span>
         </div>
-
     </header>
 
     <main class="content">
 
-        <!-- WELCOME -->
-
         <section class="welcome" id="overview">
-
             <h1>Flood Administration</h1>
-
             <p>
                 Manage flood relief material pledges and coordinate
                 emergency assistance.
             </p>
-
         </section>
-
-        <!-- STATISTICS -->
 
         <section class="stats-grid">
 
@@ -587,23 +560,16 @@ select:focus {
 
         </section>
 
-        <!-- MATERIAL PLEDGES -->
-
         <section class="section" id="pledges">
 
             <div class="section-header">
-
                 <div>
                     <h2>Material Pledge Management</h2>
-
                     <p>
                         Review donations and update their collection status.
                     </p>
                 </div>
-
             </div>
-
-            <!-- SEARCH AND FILTER -->
 
             <div class="filters">
 
@@ -614,23 +580,19 @@ select:focus {
                 >
 
                 <select id="filterStatus">
-
                     <option value="all">All Statuses</option>
                     <option value="Pending">Pending</option>
                     <option value="Contacted">Contacted</option>
                     <option value="Received">Received</option>
                     <option value="Declined">Declined</option>
-
                 </select>
 
             </div>
 
             <div id="list">
-
                 <div class="empty-state">
                     Loading material pledges...
                 </div>
-
             </div>
 
         </section>
@@ -638,8 +600,6 @@ select:focus {
     </main>
 
 </div>
-
-<!-- DATABASE AND FUNCTIONALITY -->
 
 <script>
 
@@ -665,7 +625,6 @@ function el(tag, parent, text) {
     parent.append(element);
 
     return element;
-
 }
 
 /* UPDATE STATISTICS */
@@ -701,15 +660,12 @@ function addDetail(parent, label, value) {
             ? value
             : "Not provided"
     );
-
 }
 
 /* STATUS CLASS */
 
 function statusClass(status) {
-
     return String(status || "Pending").toLowerCase();
-
 }
 
 /* RENDER MATERIAL CARDS */
@@ -721,7 +677,6 @@ function renderMaterials() {
     list.textContent = "";
 
     const search = $("search").value.trim().toLowerCase();
-
     const filter = $("filterStatus").value;
 
     const filtered = materials.filter(x => {
@@ -744,30 +699,24 @@ function renderMaterials() {
             filter === "all" || x.status === filter;
 
         return matchesSearch && matchesStatus;
-
     });
 
     if (!filtered.length) {
 
         const empty = el("div", list);
-
         empty.className = "empty-state";
 
-        empty.textContent =
-            materials.length
-                ? "No matching material pledges found."
-                : "No material pledges have been submitted yet.";
+        empty.textContent = materials.length
+            ? "No matching material pledges found."
+            : "No material pledges have been submitted yet.";
 
         return;
-
     }
 
     filtered.forEach(x => {
 
         const card = el("article", list);
         card.className = "pledge-card";
-
-        // Category
 
         const category = el(
             "span",
@@ -777,15 +726,7 @@ function renderMaterials() {
 
         category.className = "pledge-category";
 
-        // Material name
-
-        el(
-            "h3",
-            card,
-            x.item || "Material pledge"
-        );
-
-        // Quantity
+        el("h3", card, x.item || "Material pledge");
 
         el(
             "div",
@@ -793,63 +734,28 @@ function renderMaterials() {
             `${x.quantity ?? "Not specified"} ${x.unit || ""}`
         ).className = "pledge-quantity";
 
-        // Details
-
         const details = el("div", card);
         details.className = "pledge-details";
 
-        addDetail(
-            details,
-            "Material Condition",
-            x.condition
-        );
-
-        addDetail(
-            details,
-            "Handover Method",
-            x.handover
-        );
-
-        addDetail(
-            details,
-            "Area / Location",
-            x.area
-        );
-
-        addDetail(
-            details,
-            "Donor Email",
-            x.email
-        );
-
-        // Additional note
+        addDetail(details, "Material Condition", x.condition);
+        addDetail(details, "Handover Method", x.handover);
+        addDetail(details, "Area / Location", x.area);
+        addDetail(details, "Donor Email", x.email);
 
         if (x.note) {
 
             const note = el("div", card);
-
             note.className = "pledge-note";
 
             el("strong", note, "Additional Note");
-
             el("div", note, x.note);
 
         }
 
-        // Status label
-
-        const label = el(
-            "label",
-            card,
-            "Pledge Status"
-        );
-
+        const label = el("label", card, "Pledge Status");
         label.className = "status-label";
 
-        // Status dropdown
-
         const select = el("select", card);
-
         select.className =
             "status-select " + statusClass(x.status);
 
@@ -871,11 +777,12 @@ function renderMaterials() {
 
         });
 
-        // Update status in Supabase
+        /* UPDATE STATUS */
 
         select.onchange = async () => {
 
             const newStatus = select.value;
+            const previousStatus = x.status || "Pending";
 
             select.disabled = true;
 
@@ -884,14 +791,11 @@ function renderMaterials() {
                 .update({ status: newStatus })
                 .eq("id", x.id);
 
-            select.disabled = false;
-
             if (result.error) {
 
                 alert(result.error.message);
-
-                select.value = x.status || "Pending";
-
+                select.value = previousStatus;
+                select.disabled = false;
                 return;
 
             }
@@ -901,7 +805,70 @@ function renderMaterials() {
             select.className =
                 "status-select " + statusClass(newStatus);
 
+            select.disabled = false;
+
             updateStats();
+
+        };
+
+        /* DELETE PLEDGE */
+
+        const deleteBtn = el(
+            "button",
+            card,
+            "🗑 Delete Pledge"
+        );
+
+        deleteBtn.className = "delete-btn";
+        deleteBtn.type = "button";
+
+        deleteBtn.onclick = async () => {
+
+            const confirmed = await siteConfirm(
+                "Are you sure you want to permanently delete this material pledge?"
+            );
+
+            if (!confirmed) return;
+
+            deleteBtn.disabled = true;
+            deleteBtn.textContent = "Deleting...";
+
+            const result = await db
+                .from("flood_materials")
+                .delete()
+                .eq("id", x.id)
+                .select();
+
+            if (result.error) {
+
+                alert(result.error.message);
+
+                deleteBtn.disabled = false;
+                deleteBtn.textContent = "🗑 Delete Pledge";
+
+                return;
+
+            }
+
+            if (!result.data || result.data.length === 0) {
+
+                alert(
+                    "Pledge was not deleted. Check your Supabase DELETE permissions."
+                );
+
+                deleteBtn.disabled = false;
+                deleteBtn.textContent = "🗑 Delete Pledge";
+
+                return;
+
+            }
+
+            materials = materials.filter(
+                item => item.id !== x.id
+            );
+
+            updateStats();
+            renderMaterials();
 
         };
 
@@ -925,19 +892,15 @@ async function load() {
         $("list").textContent = "";
 
         const error = el("div", $("list"));
-
         error.className = "empty-state";
-
         error.textContent = result.error.message;
 
         return;
-
     }
 
     materials = result.data || [];
 
     updateStats();
-
     renderMaterials();
 
 }
@@ -950,7 +913,7 @@ $("search").addEventListener("input", renderMaterials);
 
 $("filterStatus").addEventListener("change", renderMaterials);
 
-/* SIDEBAR ACTIVE NAVIGATION */
+/* SIDEBAR NAVIGATION */
 
 document.querySelectorAll(".nav-link").forEach(link => {
 
