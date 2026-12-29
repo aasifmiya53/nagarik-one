@@ -1,38 +1,49 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Admin Dashboard | NAGARIK ONE</title>
 
+    <!-- DASHBOARD CSS -->
     <link rel="stylesheet" href="admin-dashboard.css">
 
+    <!-- SUPABASE -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+
+    <!-- CONFIGURATION AND AUTHENTICATION -->
     <script src="config.js"></script>
     <script src="auth-guard.js" data-role="publicvoice"></script>
 
+    <!-- THEME AND PREFERENCES -->
     <link rel="stylesheet" href="theme.css">
     <script src="prefs.js"></script>
 </head>
 
 <body>
 
-    <!-- LEFT SIDEBAR -->
+    <!-- ======================================
+         LEFT SIDEBAR
+    ======================================= -->
 
     <aside class="admin-sidebar">
 
         <div class="sidebar-brand">
+
             <div class="sidebar-brand-mark">N</div>
 
             <div>
                 <strong>NAGARIK ONE</strong>
                 <span>ADMINISTRATION</span>
             </div>
+
         </div>
 
         <p class="sidebar-label">WORKSPACE</p>
 
-        <nav class="sidebar-nav">
+        <nav class="sidebar-nav" aria-label="Admin navigation">
 
             <a href="#overview" class="sidebar-link active">
                 <span class="sidebar-icon">⌂</span>
@@ -66,26 +77,32 @@
 
         </nav>
 
-        
-<div class="sidebar-bottom">
+        <!-- SIDEBAR BOTTOM -->
 
-    <div class="sidebar-status">
-        <span class="status-dot"></span>
-        Admin workspace
-    </div>
+        <div class="sidebar-bottom">
 
-</div>
+            <div class="sidebar-status">
+                <span class="status-dot"></span>
+                Admin workspace
+            </div>
+
         </div>
 
     </aside>
 
-    <!-- HEADER -->
+
+    <!-- ======================================
+         HEADER
+    ======================================= -->
 
     <header class="dashboard-header">
 
         <div class="brand">
+
             <h2>NAGARIK ONE</h2>
+
             <span>ADMIN PORTAL</span>
+
         </div>
 
         <a href="admin-review.html" class="logout-btn">
@@ -94,45 +111,73 @@
 
     </header>
 
-    <!-- MAIN DASHBOARD -->
+
+    <!-- ======================================
+         MAIN DASHBOARD
+    ======================================= -->
 
     <main class="dashboard-container">
 
-        <!-- DASHBOARD OVERVIEW -->
+
+        <!-- ======================================
+             DASHBOARD OVERVIEW
+        ======================================= -->
 
         <section class="welcome-section" id="overview">
 
             <div>
+
                 <h1>Admin Dashboard</h1>
-                <p>Manage citizen complaints and public reports.</p>
+
+                <p>
+                    Manage citizen complaints and public reports.
+                </p>
+
             </div>
 
-            <span class="admin-label">ADMIN PANEL</span>
+            <span class="admin-label">
+                ADMIN PANEL
+            </span>
 
         </section>
 
-        <!-- DASHBOARD STATISTICS -->
+
+        <!-- ======================================
+             DASHBOARD STATISTICS
+        ======================================= -->
 
         <section class="stats-grid">
 
             <div class="stat-card">
+
                 <h3>Pending Complaints</h3>
+
                 <p id="pendingCount">0</p>
+
             </div>
 
             <div class="stat-card">
+
                 <h3>Approved Complaints</h3>
+
                 <p id="approvedCount">0</p>
+
             </div>
 
             <div class="stat-card">
+
                 <h3>Rejected Complaints</h3>
+
                 <p id="rejectedCount">0</p>
+
             </div>
 
         </section>
 
-        <!-- COMPLAINT MANAGEMENT -->
+
+        <!-- ======================================
+             COMPLAINT MANAGEMENT
+        ======================================= -->
 
         <section class="complaint-management" id="complaints">
 
@@ -143,7 +188,7 @@
                 <input
                     type="search"
                     id="complaintSearch"
-                    placeholder="Search by ward or title or description"
+                    placeholder="Search by ward, title or description"
                     aria-label="Search complaints"
                 >
 
@@ -151,15 +196,27 @@
 
             <div class="filter-tabs">
 
-                <button class="filter-btn active" data-status="pending">
+                <button
+                    type="button"
+                    class="filter-btn active"
+                    data-status="pending"
+                >
                     Pending
                 </button>
 
-                <button class="filter-btn" data-status="approved">
+                <button
+                    type="button"
+                    class="filter-btn"
+                    data-status="approved"
+                >
                     Approved
                 </button>
 
-                <button class="filter-btn" data-status="rejected">
+                <button
+                    type="button"
+                    class="filter-btn"
+                    data-status="rejected"
+                >
                     Rejected
                 </button>
 
@@ -175,9 +232,15 @@
 
         </section>
 
-        <!-- MUNICIPAL PROJECT MANAGEMENT -->
 
-        <section class="project-management-section" id="projects">
+        <!-- ======================================
+             MUNICIPAL PROJECT MANAGEMENT
+        ======================================= -->
+
+        <section
+            class="project-management-section"
+            id="projects"
+        >
 
             <h2>Municipal Project Management</h2>
 
@@ -187,20 +250,44 @@
 
             <form id="projectForm">
 
-                <input type="hidden" id="projectId">
+                <input
+                    type="hidden"
+                    id="projectId"
+                >
 
                 <div class="project-form-grid">
 
+
+                    <!-- PROJECT TITLE -->
+
                     <div>
-                        <label for="projectTitle">Project Title</label>
-                        <input type="text" id="projectTitle" required>
+
+                        <label for="projectTitle">
+                            Project Title
+                        </label>
+
+                        <input
+                            type="text"
+                            id="projectTitle"
+                            required
+                        >
+
                     </div>
 
+
+                    <!-- WARD -->
+
                     <div>
-                        <label for="projectWard">Ward Number</label>
+
+                        <label for="projectWard">
+                            Ward Number
+                        </label>
 
                         <select id="projectWard" required>
-                            <option value="">Select Ward</option>
+
+                            <option value="">
+                                Select Ward
+                            </option>
 
                             <script>
                                 for (let i = 1; i <= 32; i++) {
@@ -211,46 +298,122 @@
                             </script>
 
                         </select>
+
                     </div>
 
+
+                    <!-- PROJECT CATEGORY -->
+
                     <div>
-                        <label for="projectCategory">Project Category</label>
+
+                        <label for="projectCategory">
+                            Project Category
+                        </label>
 
                         <select id="projectCategory" required>
-                            <option value="">Select Category</option>
+
+                            <option value="">
+                                Select Category
+                            </option>
+
                             <option value="Road">Road</option>
+
                             <option value="Drainage">Drainage</option>
-                            <option value="Water Supply">Water Supply</option>
+
+                            <option value="Water Supply">
+                                Water Supply
+                            </option>
+
                             <option value="Parks">Parks</option>
-                            <option value="Waste Management">Waste Management</option>
-                            <option value="Public Infrastructure">Public Infrastructure</option>
+
+                            <option value="Waste Management">
+                                Waste Management
+                            </option>
+
+                            <option value="Public Infrastructure">
+                                Public Infrastructure
+                            </option>
+
                             <option value="Other">Other</option>
+
                         </select>
+
                     </div>
 
-                    <div>
-                        <label for="projectLocation">Project Location</label>
-                        <input type="text" id="projectLocation" required>
-                    </div>
+
+                    <!-- PROJECT LOCATION -->
 
                     <div>
-                        <label for="projectBudget">Estimated Budget (NPR)</label>
-                        <input type="number" id="projectBudget" min="0" required>
+
+                        <label for="projectLocation">
+                            Project Location
+                        </label>
+
+                        <input
+                            type="text"
+                            id="projectLocation"
+                            required
+                        >
+
                     </div>
 
+
+                    <!-- PROJECT BUDGET -->
+
                     <div>
-                        <label for="projectStatus">Project Status</label>
+
+                        <label for="projectBudget">
+                            Estimated Budget (NPR)
+                        </label>
+
+                        <input
+                            type="number"
+                            id="projectBudget"
+                            min="0"
+                            required
+                        >
+
+                    </div>
+
+
+                    <!-- PROJECT STATUS -->
+
+                    <div>
+
+                        <label for="projectStatus">
+                            Project Status
+                        </label>
 
                         <select id="projectStatus" required>
-                            <option value="Planned">Planned</option>
-                            <option value="Approved">Approved</option>
-                            <option value="In Progress">In Progress</option>
-                            <option value="Completed">Completed</option>
+
+                            <option value="Planned">
+                                Planned
+                            </option>
+
+                            <option value="Approved">
+                                Approved
+                            </option>
+
+                            <option value="In Progress">
+                                In Progress
+                            </option>
+
+                            <option value="Completed">
+                                Completed
+                            </option>
+
                         </select>
+
                     </div>
 
+
+                    <!-- PROJECT PROGRESS -->
+
                     <div>
-                        <label for="projectProgress">Progress (%)</label>
+
+                        <label for="projectProgress">
+                            Progress (%)
+                        </label>
 
                         <input
                             type="number"
@@ -260,19 +423,48 @@
                             value="0"
                             required
                         >
+
                     </div>
 
-                    <div>
-                        <label for="projectStartDate">Planned Start Date</label>
-                        <input type="date" id="projectStartDate" required>
-                    </div>
+
+                    <!-- START DATE -->
 
                     <div>
-                        <label for="projectEndDate">Planned Completion Date</label>
-                        <input type="date" id="projectEndDate" required>
+
+                        <label for="projectStartDate">
+                            Planned Start Date
+                        </label>
+
+                        <input
+                            type="date"
+                            id="projectStartDate"
+                            required
+                        >
+
                     </div>
+
+
+                    <!-- END DATE -->
+
+                    <div>
+
+                        <label for="projectEndDate">
+                            Planned Completion Date
+                        </label>
+
+                        <input
+                            type="date"
+                            id="projectEndDate"
+                            required
+                        >
+
+                    </div>
+
+
+                    <!-- PROJECT IMAGE -->
 
                     <div class="project-full-width">
+
                         <label for="projectImage">
                             Project Image URL (Optional)
                         </label>
@@ -282,9 +474,14 @@
                             id="projectImage"
                             placeholder="https://example.com/image.jpg"
                         >
+
                     </div>
 
+
+                    <!-- PROJECT DESCRIPTION -->
+
                     <div class="project-full-width">
+
                         <label for="projectDescription">
                             Project Description
                         </label>
@@ -294,25 +491,33 @@
                             rows="4"
                             required
                         ></textarea>
+
                     </div>
 
                 </div>
 
+
                 <p class="project-form-note">
-                    Only enter verified information. Clearly identify illustrative
-                    sample projects as examples.
+                    Only enter verified information. Clearly identify
+                    illustrative sample projects as examples.
                 </p>
+
+
+                <!-- PROJECT FORM BUTTONS -->
 
                 <div class="project-form-actions">
 
-                    <button type="submit" id="saveProjectButton">
+                    <button
+                        type="submit"
+                        id="saveProjectButton"
+                    >
                         Add Project
                     </button>
 
                     <button
                         type="button"
                         id="cancelProjectEdit"
-                        style="display:none;"
+                        style="display: none;"
                     >
                         Cancel Edit
                     </button>
@@ -321,21 +526,34 @@
 
             </form>
 
+
+            <!-- EXISTING PROJECTS -->
+
             <div class="admin-project-list">
 
                 <h3>Existing Municipal Projects</h3>
 
                 <div id="adminProjectList">
-                    <p class="empty-message">Loading projects...</p>
+
+                    <p class="empty-message">
+                        Loading projects...
+                    </p>
+
                 </div>
 
             </div>
 
         </section>
 
-        <!-- PRIORITY POLL MANAGEMENT -->
 
-        <section class="priority-poll-management" id="poll">
+        <!-- ======================================
+             PRIORITY POLL MANAGEMENT
+        ======================================= -->
+
+        <section
+            class="priority-poll-management"
+            id="poll"
+        >
 
             <h2>Citizen Priority Poll Management</h2>
 
@@ -343,6 +561,9 @@
                 Review citizen ratings and understand which municipal
                 projects receive the highest priority.
             </p>
+
+
+            <!-- POLL STATUS AND CONTROLS -->
 
             <div class="poll-admin-controls">
 
@@ -352,11 +573,26 @@
 
                 <div class="poll-admin-buttons">
 
-                    <button type="button" id="togglePriorityPoll">
+                    <button
+                        type="button"
+                        id="openPriorityPoll"
+                        class="poll-open-btn"
+                    >
+                        Open Poll
+                    </button>
+
+                    <button
+                        type="button"
+                        id="closePriorityPoll"
+                        class="poll-close-btn"
+                    >
                         Close Poll
                     </button>
 
-                    <button type="button" id="refreshPriorityPoll">
+                    <button
+                        type="button"
+                        id="refreshPriorityPoll"
+                    >
                         Refresh Results
                     </button>
 
@@ -364,60 +600,99 @@
 
             </div>
 
+
+            <!-- POLL STATISTICS -->
+
             <div class="poll-admin-statistics">
 
                 <div class="stat-card">
+
                     <h3>Total Ratings</h3>
+
                     <p id="adminTotalRatings">0</p>
+
                 </div>
 
                 <div class="stat-card">
+
                     <h3>Projects Rated</h3>
+
                     <p id="adminProjectsRated">0</p>
+
                 </div>
 
                 <div class="stat-card">
+
                     <h3>Highest Average</h3>
+
                     <p id="adminHighestAverage">N/A</p>
+
                 </div>
 
             </div>
+
+
+            <!-- POLL RESULTS -->
 
             <div class="admin-poll-results">
 
                 <h3>Project Priority Results</h3>
 
                 <div id="adminPollResults">
-                    <p>Loading poll results...</p>
+
+                    <p>
+                        Loading poll results...
+                    </p>
+
                 </div>
 
             </div>
 
+
             <p class="poll-admin-notice">
-                These results are advisory. This prototype stores ratings
-                locally in the current browser and is not a verified
-                municipality-wide voting system.
+                These results are advisory and are stored using the
+                Supabase database connected to this prototype. They
+                should not be treated as an official municipality-wide
+                voting result.
             </p>
 
         </section>
 
-        <!-- CONTENT REPORTS -->
 
-        <section class="content-reports-section" id="reports">
+        <!-- ======================================
+             REPORTED CONTENT
+        ======================================= -->
+
+        <section
+            class="content-reports-section"
+            id="reports"
+        >
 
             <h2>Reported Content</h2>
 
-            <p>Review content reported by citizens.</p>
+            <p>
+                Review content reported by citizens.
+            </p>
 
             <div id="contentReportList">
-                <p>Loading content reports...</p>
+
+                <p>
+                    Loading content reports...
+                </p>
+
             </div>
 
         </section>
 
-        <!-- SUGGESTIONS MANAGEMENT -->
 
-        <section class="suggestions-management-section" id="suggestions">
+        <!-- ======================================
+             SUGGESTIONS AND IDEAS MANAGEMENT
+        ======================================= -->
+
+        <section
+            class="suggestions-management-section"
+            id="suggestions"
+        >
 
             <h2>Suggestions and Ideas Management</h2>
 
@@ -425,6 +700,9 @@
                 Review ideas and suggestions submitted by citizens.
                 Approve useful suggestions or reject inappropriate ones.
             </p>
+
+
+            <!-- SUGGESTION FILTERS -->
 
             <div class="suggestion-filter-tabs">
 
@@ -462,6 +740,9 @@
 
             </div>
 
+
+            <!-- SUGGESTION LIST -->
+
             <div id="adminSuggestionList">
 
                 <p class="empty-message">
@@ -474,16 +755,29 @@
 
     </main>
 
-    <!-- FOOTER -->
+
+    <!-- ======================================
+         FOOTER
+    ======================================= -->
 
     <footer class="dashboard-footer">
-        <p>© 2026 NAGARIK ONE | Admin Dashboard Prototype</p>
+
+        <p>
+            © 2026 NAGARIK ONE | Admin Dashboard Prototype
+        </p>
+
     </footer>
 
-    <!-- JAVASCRIPT FILES -->
+
+    <!-- ======================================
+         JAVASCRIPT FILES
+         Keep this order unchanged.
+    ======================================= -->
 
     <script src="complaint-storage.js"></script>
+
     <script src="ward.js"></script>
+
     <script src="admin-dashboard.js"></script>
 
 </body>
